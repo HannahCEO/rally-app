@@ -4,12 +4,22 @@ cd /d "%~dp0"
 echo.
 echo  Starting the Rally owners dashboard. The first time, installing takes a few minutes...
 echo.
+if not exist ".env.local" if exist "..\mobile\.env" (
+  echo  Copying your Supabase keys from the app .env file...
+  powershell -NoProfile -Command "(Get-Content '..\mobile\.env') -replace '^EXPO_PUBLIC_','NEXT_PUBLIC_' | Where-Object { $_ -match '^NEXT_PUBLIC_' } | Set-Content '.env.local'"
+)
 if not exist ".env.local" (
-  echo  The .env.local file with your Supabase keys is missing from this folder.
-  echo  Copy it into this folder, next to this file, then double-click this file again.
+  echo  First time: the dashboard needs your two Supabase values.
+  echo  In Supabase, click Connect, and copy each value. Paste here with a right-click, then press Enter.
   echo.
-  pause
-  exit /b
+  set /p "SBURL=  1. Paste your Project URL, it ends with .supabase.co: "
+  set /p "SBKEY=  2. Paste your anon or publishable key, the long code: "
+)
+if not exist ".env.local" (
+  call :writekeys
+  echo.
+  echo  Saved. You won't be asked again.
+  echo.
 )
 if not exist "node_modules" call npm install
 if exist ".next" rmdir /s /q ".next"
@@ -30,3 +40,9 @@ echo.
 start "" http://localhost:3000
 call npm run start
 pause
+exit /b
+
+:writekeys
+> ".env.local" echo NEXT_PUBLIC_SUPABASE_URL=%SBURL%
+>> ".env.local" echo NEXT_PUBLIC_SUPABASE_ANON_KEY=%SBKEY%
+exit /b
