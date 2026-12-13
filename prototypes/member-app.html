@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of Rally, a private members’ club app. Apply for membership, browse upcoming gatherings, request a seat, host your own event, message members and change settings. Dark, candlelit look with gold buttons and a serif display face, shown inside a phone frame.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120D0B;--panel:#1C1512;--line:#3A2C25;--ink:#F2EBDD;--soft:#B3A591;--mute:#7F7366;--gold:#C9A04E;--wine:#4A1519;--stage:#0A0706}
+:root[data-theme=light]{--stage:#E9E1D2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;margin:0;line-height:1.08}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{width:390px;height:844px;max-height:100vh;background:var(--bg);border-radius:46px;border:10px solid #050303;box-shadow:0 30px 80px #0008;position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:500px){.phone{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}}
+.screen{flex:1;overflow-y:auto;padding:54px 22px 24px;display:flex;flex-direction:column;animation:in .25s ease-out;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen>*{flex-shrink:0}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.eb{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:500;margin:0 0 8px}
+.lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px;display:block}
+.btn{display:block;width:100%;min-height:50px;border:0;background:var(--gold);color:#1A1210;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.field{width:100%;min-height:46px;background:var(--panel);border:1px solid var(--line);padding:11px 13px;font-size:16px;border-radius:0}
+.field::placeholder{color:var(--mute)}
+textarea.field{min-height:90px;resize:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;padding:8px 12px;font-size:13px;min-height:38px}
+.chip.on{background:var(--gold);color:#1A1210;border-color:var(--gold)}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding:0 6px 18px}
+.nav button{flex:1;background:none;border:0;min-height:56px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);position:relative}
+.nav button.on{color:var(--gold)}
+.nav button.on::after{content:"";position:absolute;left:28%;right:28%;bottom:14px;height:1px;background:var(--gold)}
+.back{background:none;border:0;color:var(--soft);font-size:14px;padding:0;min-height:44px;text-align:left;align-self:flex-start;margin:-14px 0 4px}
+.toast{position:absolute;left:18px;right:18px;bottom:96px;background:var(--ink);color:#1A1210;padding:13px 16px;font-size:14px;transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+.av{border-radius:50%;flex:none;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center}
+.card{background:var(--panel);border:1px solid #2A201B;margin-top:12px;text-align:left;width:100%;padding:0;display:block}
+.ph{height:150px;background:linear-gradient(160deg,var(--c1),#120D0B);position:relative}
+.ph span{position:absolute;left:12px;bottom:10px;font-size:10px;letter-spacing:.18em;color:#F2EBDD99;text-transform:uppercase}
+.kv{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2A201B;font-size:14px}
+.kv b{font-weight:500}
+.tog{width:46px;height:28px;border-radius:14px;background:#3A2C25;border:0;position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#7F7366;transition:.2s}
+.tog.on{background:var(--gold)}.tog.on::after{left:22px;background:#1A1210}
+.li{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #2A201B;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font-size:15px;min-height:52px}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:12px}
+.bubble{max-width:78%;padding:10px 13px;font-size:14px;margin-top:8px}
+.bubble.me{align-self:flex-end;background:var(--gold);color:#1A1210}
+.bubble.them{align-self:flex-start;background:var(--panel);border:1px solid #2A201B}
+.modal{position:absolute;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:8;animation:in .2s}
+.sheet{background:var(--bg);border-top:1px solid var(--line);padding:24px 22px 34px;width:100%}
+.prog{display:flex;gap:6px;margin:4px 0 18px}.prog i{flex:1;height:2px;background:var(--line)}.prog i.on{background:var(--gold)}
+.plan{border:1px solid var(--line);background:var(--panel);padding:16px;margin-top:10px;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.plan.on{border-color:var(--gold)}
+.banner{background:var(--wine);border:1px solid #6A2A2E;padding:12px 14px;margin-top:14px;width:100%;text-align:left;font-size:14px}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;padding:0;font-size:inherit;min-height:0}
+.err{color:#E58E7A;font-size:13px;margin-top:6px}
+.small{display:flex;gap:10px;margin-top:14px}.small .btn{min-height:42px;font-size:11px}
+.sec{font-size:14px;color:var(--soft);margin:6px 0 0}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.slot{position:relative;aspect-ratio:3/4;background:var(--panel);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot.big{grid-column:span 2;grid-row:span 2}
+.slot.empty{border-style:dashed;color:var(--mute);font-size:26px;cursor:pointer}
+.slot .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:#000b;color:var(--ink);font-size:16px;line-height:1}
+.slot .tagm{position:absolute;left:6px;bottom:6px;background:var(--gold);color:#1A1210;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px}
+.slot .mk{position:absolute;left:6px;bottom:6px;background:#000b;color:var(--ink);border:0;font-size:11px;padding:5px 8px;min-height:0}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;height:360px}
+.car::-webkit-scrollbar{display:none}
+.car>*{flex:0 0 100%;scroll-snap-align:start;height:100%;position:relative}
+.car img{width:100%;height:100%;object-fit:cover}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0 6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.nb{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1A1210;font-size:10px;font-weight:600;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.ni{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #2A201B;padding:14px 0 14px 16px;position:relative;font-size:14px;color:var(--soft)}
+.ni.un{color:var(--ink)}.ni.un::before{content:"";position:absolute;left:0;top:20px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.ni small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.sample{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:#8C7F70}
+@media(max-width:500px){.sample{display:none}}
+</style>
+<div class="phone" id="phone"><div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div class="toast" id="toast"></div></div>
+<p class="sample">Clickable prototype · members, events and messages are sample content · Tip: tap the R on “We will be in touch” to skip review</p>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#5A1A1E','#3B2A1A','#1F3328','#2A2440','#40301C','#33201F'];
+
+const S={
+  screen:'welcome',tab:'events',stack:[],
+  step:1,app:{first:'',last:'',role:'',city:'',dob:'',terms:false,li:'',ig:'',by:'',interests:[],bio:'',agree:false},
+  filter:'All',
+  me:{name:'Luca Moretti',title:'Partner, Moretti Design',industry:'Design',city:'Milan',age:41,open:['Padel partner','Dinners','Mentorship'],photo:'',photos:[],bio:'',plan:''},
+  planSel:'annual',pay:false,
+  settings:{push:false,hideCo:true,industry:true,evReq:true,msg:false},
+  events:[
+    {id:1,type:'Lounge evenings',day:'Thursday · 7:30 PM',title:'Single malts in the lounge',place:'Bar Basso, Milan',seats:8,taken:6,host:2,mode:'approve',c:'#5A1A1E',state:'',reqs:[]},
+    {id:2,type:'Sports',day:'Sunday · 9:00 AM',title:'Padel doubles',place:'Padel Club Navigli',seats:4,taken:2,host:3,mode:'open',c:'#1F3328',state:'',reqs:[]},
+    {id:3,type:'Dinner',day:'Next Tuesday · 8:00 PM',title:'Founders’ table',place:'Trattoria Milanese',seats:6,taken:2,host:1,mode:'approve',c:'#40301C',state:'',reqs:[]},
+    {id:4,type:'Business',day:'Next Friday · 8:00 AM',title:'Breakfast: raising a first round',place:'Pavé, Porta Venezia',seats:6,taken:3,host:4,mode:'approve',c:'#2A2440',state:'',reqs:[]},
+    {id:6,type:'Culture',day:'Saturday · 9:30 AM',title:'Classic cars and espresso',place:'Autodromo di Monza',seats:10,taken:5,host:1,mode:'open',c:'#3B2A1A',state:'',reqs:[]},
+    {id:7,type:'Culture',day:'Next Wednesday · 7:00 PM',title:'Gallery opening, then dinner',place:'Fondazione Prada',seats:8,taken:4,host:4,mode:'approve',c:'#2A2440',state:'',reqs:[]},
+    {id:8,type:'Lounge evenings',day:'Next Saturday · 9:00 PM',title:'Whisky tasting: Islay night',place:'Mag Café, Navigli',seats:8,taken:3,host:2,mode:'approve',c:'#40301C',state:'',reqs:[]},
+    {id:5,type:'Sports',day:'Saturday · 10:00 AM',title:'Nine holes and lunch',place:'Golf Club Milano, Monza',seats:4,taken:4,host:5,mode:'open',c:'#33201F',state:'',reqs:[]}
+  ],
+  members:[
+    {id:1,name:'Marco Bellini',age:47,nph:4,title:'Founder, Bellini Logistics',industry:'Logistics',open:['Classic cars','Mentorship','Golf'],hosted:6},
+    {id:2,name:'Andrea Rossi',age:52,nph:3,title:'Managing Director, Rossi & Co',industry:'Finance',open:['Whisky tasting','Lounge evenings','Supper clubs'],hosted:11},
+    {id:3,name:'Tommaso Greco',age:38,nph:2,title:'Head of Product, Fintra',industry:'Technology',open:['Padel partner','Boxing','Running'],hosted:4},
+    {id:4,name:'Giulia Ferri',age:44,nph:5,title:'Partner, Ferri Ventures',industry:'Venture capital',open:['Art and galleries','Mentorship','Business breakfasts'],hosted:3},
+    {id:5,name:'Daniel Weber',age:49,nph:3,title:'Country Manager, Nordhaus',industry:'Manufacturing',open:['Golf','Sailing','Watches'],hosted:2}
+  ],
+  threads:[
+    {with:3,time:'2h',msgs:[{me:0,t:'Count me in for Sunday doubles.'}]},
+    {with:1,time:'Yesterday',msgs:[{me:1,t:'Great evening. Thanks for having me.'},{me:0,t:'Thanks for coming. Next one is on me.'}]},
+    {with:2,time:'Mon',msgs:[{me:0,t:'Your seat is confirmed for Thursday.'}]},
+    {with:5,time:'Sun',msgs:[{me:0,t:'Good to meet you. Lunch next week?'}]}
+  ],
+  city:'Milan',fb:null,editEv:null,
+  past:[{id:1,title:'Wine and steak',day:'Last Thursday',host:2,place:'Al Cortile, Brera',fb:null}],
+  notifs:[{t:'How was “Wine and steak”? Tell the Rally team in 30 seconds.',when:'Today',go:['feedback',1],read:false},{t:'Tommaso Greco moved “Padel doubles” to Sunday · 9:00 AM.',when:'Yesterday',go:['detail',2],read:true}],
+  cur:null,code:false,sheet:null,blocked:[],editing:false,mq:'',mint:'All',
+  groups:{1:[{from:2,t:'Table’s booked under my name. Upstairs, by the window.'},{from:1,t:'I’ll bring a bottle of Talisker for the table.'}]}
+};
+const mem=id=>id===0?{...S.me,id:0,hosted:S.events.filter(e=>e.host===0).length}:S.members.find(m=>m.id===id);
+const PLANS=[{k:'annual',name:'Annual',price:'€450',per:'per year',note:'Two months free'},{k:'monthly',name:'Monthly',price:'€45',per:'per month',note:'Cancel anytime'}];
+const ageOf=d=>{if(!d)return 0;const b=new Date(d+'T00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const syncPh=()=>{S.me.photo=S.me.photos[0]||''};
+const unread=()=>S.notifs.filter(n=>!n.read).length;
+function notify(t,go){S.notifs.unshift({t,when:'Now',go,read:false});toast(t);if(['events','notifs','detail','requests'].includes(S.screen))render()}
+const BELL='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+const phTop=(e,h)=>e.photo?`<img src="${e.photo}" alt="Photo of ${esc(e.title)}">`:'<span>Event photo</span>';
+const isB=id=>S.blocked.includes(id);
+const mlist=()=>{const q=S.mq.trim().toLowerCase();const l=S.members.filter(m=>!isB(m.id)&&(S.mint==='All'||m.open.includes(S.mint))&&(!q||(m.name+' '+m.title+' '+m.industry).toLowerCase().includes(q)));return l.map(m=>`<button class="li" data-mem="${m.id}"><span class="row">${av(m,44)}<span><b style="font-weight:500">${esc(m.name)}</b><br><span style="font-size:12px;color:var(--mute)">${esc(m.title)}</span></span></span><span style="color:var(--mute)">›</span></button>`).join('')||'<p class="note" style="text-align:left">No members match. Try another interest.</p>'};
+const pending=()=>S.events.filter(e=>e.host===0).reduce((n,e)=>n+e.reqs.length,0);
+const ini=n=>n.split(' ').map(w=>w[0]).join('');
+const av=(m,sz)=>m.photo?`<img class="av" src="${m.photo}" alt="" style="width:${sz}px;height:${sz}px;object-fit:cover">`:`<div class="av" style="width:${sz}px;height:${sz}px;background:${COLORS[m.id%COLORS.length]};font-size:${sz*.42}px">${esc(ini(m.name))}</div>`;
+
+let tt;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2200)}
+function go(screen,cur){S.stack.push([S.screen,S.cur]);S.screen=screen;if(cur!==undefined)S.cur=cur;render()}
+function back(){if(S.screen==='apply'&&S.step>1){S.step--;render();return}const p=S.stack.pop();if(p){S.screen=p[0];S.cur=p[1]}render()}
+function tab(t){S.tab=t;S.screen=t==='profile'?'me':t;S.stack=[];render()}
+const nav=()=>`<nav class="nav">${['events','members','messages','profile'].map(t=>`<button data-tab="${t}" class="${S.tab===t?'on':''}">${t}</button>`).join('')}</nav>`;
+const backBtn=`<button class="back" data-act="back">‹ Back</button>`;
+
+const V={
+welcome:()=>`<div class="screen" style="background:radial-gradient(120% 60% at 50% 110%,#4A1519,transparent 70%);padding-bottom:34px">
+  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="eb" style="margin-top:6px">Rally</p><div style="width:34px;height:1px;background:var(--gold)"></div></div><button class="chip" data-act="signin" style="letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-top:-6px">Sign in</button></div>
+  <div style="flex:1"></div>
+  <h1 style="font-size:52px">Good company, on the calendar.</h1>
+  <p style="color:var(--soft);margin:18px 0 30px;max-width:300px">A private club for those who would rather show up. Lounges, courts, and the right table.</p>
+  <button class="btn" data-act="apply">Apply for membership</button>
+  <button class="btn ghost" style="margin-top:10px" data-act="code">I have an invite code</button>
+  <p class="note" style="margin-top:16px">Already a member? <button class="link" data-act="signin">Sign in</button></p>
+  <p class="eb" style="text-align:center;color:var(--mute);margin-top:10px;font-size:10px">Invitation and review only</p></div>`,
+
+apply:()=>{const a=S.app,st=S.step;let body='',ok=true;
+  if(st===1){body=`<h2 style="font-size:36px">Tell us who you are</h2>
+   ${[['first','First name','First name'],['last','Last name','Last name'],['role','What do you do','Role and company'],['city','Where are you based','City'],['dob','Date of birth',''],['li','LinkedIn handle','linkedin.com/in/handle'],['ig','Instagram handle (optional)','@handle'],['by','Who invited you (member name or code)','Name or code']].map(([k,l,p])=>`<label class="lbl" for="f-${k}">${l}</label><input class="field" id="f-${k}" data-k="${k}" placeholder="${p}" value="${esc(a[k])}" ${k==='dob'?'type="date" max="'+new Date().toISOString().slice(0,10)+'"':''}>${k==='dob'&&a.dob&&ageOf(a.dob)<21?'<p class="err">Rally members must be 21 or older.</p>':''}`).join('')}`;
+   ok=a.first.trim()&&a.last.trim()&&a.role&&a.city&&a.dob&&ageOf(a.dob)>=21&&a.li}
+  if(st===2){body=`<h2 style="font-size:36px">What would you show up for?</h2><p style="color:var(--soft);margin:10px 0 18px">Pick at least two. Hosts see these on your profile.</p>
+   <div class="chips">${['Lounge evenings','Whisky tasting','Padel','Tennis','Golf','Supper clubs','Wine','Classic cars','Art and galleries','Running','Boxing','Mentorship','Business breakfasts','Sailing','Watches','Travel'].map(i=>`<button class="chip ${a.interests.includes(i)?'on':''}" data-int="${esc(i)}">${i}</button>`).join('')}</div>`;
+   ok=a.interests.length>=2}
+  if(st===3){body=`<h2 style="font-size:36px">In your own words</h2><label class="lbl" for="f-bio">Why Rally, and what would you bring to a table?</label><textarea class="field" id="f-bio" data-k="bio" placeholder="Two or three sentences">${esc(a.bio)}</textarea><p class="note" style="text-align:left">Read by a person, not a filter.</p>`;ok=a.bio.trim().length>10}
+  if(st===4){body=`<h2 style="font-size:36px">Before you send</h2>
+   <div style="margin-top:14px">${[['Name',a.first.trim()+' '+a.last.trim()],['Role',a.role],['City',a.city],['Age',String(ageOf(a.dob))],['LinkedIn',a.li],['Invited by',a.by||'None'],['Interests',a.interests.join(', ')]].map(([k,v])=>`<div class="kv"><span style="color:var(--mute)">${k}</span><b style="text-align:right;max-width:60%">${esc(v)}</b></div>`).join('')}</div>
+   <button class="row" data-act="agree" style="background:none;border:0;padding:16px 0;text-align:left;gap:12px;font-size:14px;color:var(--soft)"><span class="tog ${a.agree?'on':''}"></span>I agree to the club rules: show up when you say you will, and treat every table with discretion.</button>
+   <div class="row" style="gap:12px;font-size:14px;color:var(--soft);padding:4px 0 8px"><button class="tog ${a.terms?'on':''}" data-act="agree-terms" aria-label="Accept terms" aria-pressed="${a.terms}"></button><span>I accept the <button class="link" data-act="terms">Terms of Service</button> and <button class="link" data-act="terms">Privacy Policy</button>, including zero tolerance for harassment and abuse.</span></div>`;ok=a.agree&&a.terms}
+  return `<div class="screen">${backBtn}<p class="eb">Application · Step ${st} of 4</p><div class="prog">${[1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>${body}<div style="flex:1;min-height:24px"></div>
+   <button class="btn" data-act="next" ${ok?'':'disabled'}>${st===4?'Submit application':'Continue'}</button><p class="note">Every application is reviewed by a person.</p></div>`},
+
+review:()=>`<div class="screen" style="text-align:center;justify-content:center;background:radial-gradient(120% 50% at 50% 110%,#4A1519,transparent 70%)">
+  <button class="av" data-act="approve" aria-label="Prototype shortcut: approve application" style="width:64px;height:64px;border:1px solid var(--gold);color:var(--gold);font-size:28px;margin:0 auto 18px;background:none">R</button>
+  <p class="eb">Application received</p><h2 style="font-size:40px">We will be in touch</h2>
+  <p style="color:var(--soft);margin:14px 0 30px">Every application is read by a person. Most members hear back within five days.</p>
+  <button class="btn ghost" data-act="code">I have an invite code</button></div>`,
+
+events:()=>{const types=['All','Lounge evenings','Sports','Dinner','Culture','Business'];const list=S.city!=='Milan'?[]:S.events.filter(e=>(S.filter==='All'||e.type===S.filter)&&!isB(e.host));
+  return `<div class="screen"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><button class="eb" data-act="city" style="background:none;border:0;padding:0;min-height:30px;cursor:pointer">This week · ${esc(S.city)} ▾</button><h2 style="font-size:36px">Upcoming gatherings</h2></div><div class="row" style="gap:8px;flex:none"><button class="chip" data-act="notifs" aria-label="Notifications, ${unread()} unread" style="position:relative;min-width:44px;display:grid;place-items:center">${BELL}${unread()?`<span class="nb">${unread()}</span>`:''}</button><button class="chip" style="border-color:var(--gold);color:var(--gold);letter-spacing:.14em;font-size:11px;text-transform:uppercase;white-space:nowrap;flex:none" data-act="host">+ Host</button></div></div>
+  ${S.past.filter(x=>!x.fb).map(x=>`<button class="banner" style="background:var(--panel);border-color:var(--line)" data-fbopen="${x.id}"><b style="font-weight:600">How was “${esc(x.title)}”?</b> <span style="color:var(--gold)">· Tell us ›</span></button>`).join('')}
+  ${pending()?`<button class="banner" data-act="open-reqs"><b style="font-weight:600">${pending()} ${pending()>1?'people want':'person wants'} a seat at your table</b> <span style="color:var(--gold)">· Review ›</span></button>`:''}
+  <div class="chips" style="flex-wrap:nowrap;overflow-x:auto;margin:16px -22px 4px;padding:0 22px;scrollbar-width:none">${types.map(t=>`<button class="chip ${S.filter===t?'on':''}" style="flex:none" data-filter="${t}">${t}</button>`).join('')}</div>
+  ${list.map(e=>`<button class="card" data-ev="${e.id}"><div class="ph" style="--c1:${e.c};height:${e.id===list[0].id||e.photo?150:0}px">${e.id===list[0].id||e.photo?phTop(e):''}</div><div style="padding:14px 14px 16px"><p class="eb" style="margin-bottom:4px">${esc(e.day)}</p><h3 style="font-size:24px">${esc(e.title)}</h3><p style="color:var(--mute);font-size:13px;margin:4px 0 0">${esc(e.place)} · ${e.taken} of ${e.seats} seats taken${e.host===0?` · <span style="color:var(--gold)">You’re hosting${e.reqs.length?` · ${e.reqs.length} request${e.reqs.length>1?'s':''}`:''}</span>`:e.state?` · <span style="color:var(--gold)">${{in:'You’re in',req:'Requested',wait:'On the waitlist'}[e.state]}</span>`:''}</p></div></button>`).join('')||(S.city!=='Milan'?`<div style="text-align:center;padding:50px 10px"><h3 style="font-size:28px">Rally isn’t open in ${esc(S.city)} yet</h3><p class="sec" style="margin:10px 0 20px">We open a city once there are enough members to fill good tables every week.</p><button class="btn" data-act="city-notify">Tell me when it opens</button><button class="btn ghost" style="margin-top:10px" data-city="Milan">Back to Milan</button></div>`:'<p class="note">Nothing here yet. Host the first one.</p>')}
+  </div>${nav()}`},
+
+detail:()=>{const e=S.events.find(x=>x.id===S.cur),h=mem(e.host),full=e.taken>=e.seats;
+  const label=e.state==='in'?'You’re in · Cancel':e.state==='req'?'Request sent · Withdraw':e.state==='wait'?'On the waitlist · Leave':full?'Full · Join waitlist':e.mode==='open'?'Take a seat':'Request a seat';
+  return `<div class="screen" style="padding-top:0"><div class="ph" style="--c1:${e.c};height:230px;margin:0 -22px">${phTop(e)}<button class="back" data-act="back" style="position:absolute;top:50px;left:22px;margin:0;color:var(--ink)">‹ Back</button></div>
+  <p class="eb" style="margin-top:20px">${esc(e.day)}</p><h2 style="font-size:34px">${esc(e.title)}</h2>
+  <div class="row" style="margin:14px 0 6px">${av(h,36)}<div><b style="font-weight:600;font-size:14px">Hosted by ${esc(h.name)}</b><div style="font-size:12px;color:var(--mute)">${esc(h.industry)} · Hosted ${h.hosted} gatherings</div></div></div>
+  <div class="kv"><span>Place</span><b>${esc(e.place)}</b></div><div class="kv"><span>When</span><b>${esc(e.day)}</b></div><div class="kv"><span>Seats</span><b>${e.taken} of ${e.seats} taken</b></div><div class="kv"><span>Entry</span><b>${e.mode==='open'?'First come, first seated':'Host approves requests'}</b></div>
+  <div class="row" style="margin:16px 0">${(e.host===0?[0,...e.going]:S.members.slice(0,4).map(m=>m.id)).slice(0,Math.min(4,e.taken)).map(id=>av(mem(id),32)).join('')}<span style="font-size:13px;color:var(--mute)">${e.taken>4?`+${e.taken-4} attending`:'attending'}</span></div>
+  <div class="small" style="margin:0 0 18px"><button class="btn ghost" data-act="cal">Add to calendar</button><a class="btn ghost" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.place)}">Open map</a></div>
+  <div style="flex:1"></div>
+  ${(e.state==='in'||e.host===0)?`<button class="btn ghost" style="margin-bottom:10px" data-act="group">Group chat · ${e.taken} at the table</button>`:''}
+  ${e.host===0?`<button class="btn" data-act="reqs">${e.reqs.length?`Review requests (${e.reqs.length})`:'Guest list'}</button><div class="small"><button class="btn ghost" data-act="ev-edit">Edit gathering</button><button class="btn ghost" style="color:#E58E7A" data-act="ev-cancel">Cancel gathering</button></div>`:`<button class="btn ${e.state?'ghost':''}" data-act="seat">${label}</button><button class="btn ghost" style="margin-top:10px" data-act="msg-host">Message host</button>${e.state==='wait'?'<p class="note">If someone cancels, the first person on the waitlist gets the seat automatically. We’ll notify you.</p>':''}${e.state==='in'?'<p class="note">Can’t make it? Cancel at least 24 hours ahead. Late cancellations and no-shows lower your priority for seats.</p>':''}`}
+  <button class="note" data-act="report-ev" style="background:none;border:0;width:100%;min-height:36px;text-decoration:underline">Report this gathering</button><p class="note" style="margin-top:0">Organized by the host, not by Rally.</p></div>`},
+
+host:()=>{const d=S.draft||(S.draft={title:'',type:'Sports',when:'',seats:'4',place:'',mode:'approve',photo:''}),E=S.editEv;
+  return `<div class="screen">${backBtn}<p class="eb">${E?'Your gathering':'Host a gathering'}</p><h2 style="font-size:34px">${E?'Edit gathering':'Bring the right people together'}</h2>
+  <label class="lbl" for="h-title">What are you hosting</label><input class="field" id="h-title" data-d="title" placeholder="Sunday padel doubles" value="${esc(d.title)}">
+  <span class="lbl">Photo (optional)</span>${d.photo?`<div class="slot" style="aspect-ratio:16/9"><img src="${d.photo}" alt="Gathering photo"><button class="x" data-act="ev-ph-rm" aria-label="Remove photo">×</button></div>`:`<label class="slot empty" style="aspect-ratio:16/9;font-size:14px">+ Add a photo of the place<input type="file" accept="image/*" data-evph style="display:none"></label>`}
+  <span class="lbl">Type</span><div class="chips">${['Sports','Lounge evenings','Dinner','Culture','Business'].map(t=>`<button class="chip ${d.type===t?'on':''}" data-dtype="${t}">${t}</button>`).join('')}</div>
+  <div class="row" style="align-items:flex-start"><div style="flex:1.4"><label class="lbl" for="h-when">When</label><input class="field" id="h-when" data-d="when" placeholder="Sun, 9:00 AM" value="${esc(d.when)}"></div><div style="flex:1"><label class="lbl" for="h-seats">Seats</label><input class="field" id="h-seats" data-d="seats" inputmode="numeric" value="${esc(d.seats)}"></div></div>
+  <label class="lbl" for="h-place">Place</label><input class="field" id="h-place" data-d="place" placeholder="Venue or court" value="${esc(d.place)}">
+  <span class="lbl">Who can join</span>
+  ${[['approve','I approve each request','Best for small, curated groups'],['open','Open to members','First come, first seated']].map(([k,a,b])=>`<button class="card" data-mode="${k}" style="padding:12px 14px;margin-top:8px;${d.mode===k?'border-color:var(--gold)':''}"><b style="font-weight:500;font-size:14px">${a}</b><div style="font-size:12px;color:var(--mute)">${b}</div></button>`).join('')}
+  <button class="btn" style="margin-top:22px" data-act="publish">${E?'Save changes':'Publish to members'}</button>${E?'<p class="note">Everyone at the table and with a request is notified of changes.</p>':''}
+  <p class="note">Gatherings are organized by members, not by Rally. Hosts are responsible for their own events.</p></div>`},
+
+requests:()=>{const e=S.events.find(x=>x.id===S.cur);
+  return `<div class="screen">${backBtn}<p class="eb">Your gathering · ${esc(e.day)}</p><h2 style="font-size:34px">${esc(e.title)}</h2><p style="color:var(--mute);font-size:13px;margin:6px 0 0">${e.taken} of ${e.seats} seats taken · ${e.seats-e.taken} left</p>
+  <span class="lbl" style="margin-top:22px">Requests</span>
+  ${e.reqs.map(id=>{const m=mem(id);return `<div style="padding:14px 0;border-bottom:1px solid #2A201B"><button class="row" data-mem="${m.id}" style="background:none;border:0;padding:0;text-align:left">${av(m,44)}<span><b style="font-weight:500">${esc(m.name)}, ${m.age}</b><br><span style="font-size:12px;color:var(--mute)">${esc(m.title)} · Hosted ${m.hosted}</span></span></button>
+   <div class="row" style="margin-top:10px"><button class="btn" style="min-height:42px" data-ok="${m.id}">Approve</button><button class="btn ghost" style="min-height:42px" data-no="${m.id}">Decline</button></div></div>`}).join('')||'<p style="color:var(--mute);font-size:14px">No open requests. New ones show up here and on Events.</p>'}
+  <span class="lbl" style="margin-top:22px">At the table</span>
+  ${[0,...e.going].map(id=>{const m=mem(id);return `<div class="li" style="border-bottom:1px solid #2A201B"><span class="row">${av(m,36)}<span>${esc(m.name)}${id===0?' <span style="color:var(--gold);font-size:12px">· Host</span>':''}</span></span></div>`}).join('')}</div>`},
+
+plan:()=>{const cur=S.me.plan;return `<div class="screen" style="background:radial-gradient(120% 45% at 50% 0%,#4A1519,transparent 70%)">${cur?backBtn:''}
+  <p class="eb" style="margin-top:${cur?0:20}px">${cur?'Your membership':'You’re in'}</p><h2 style="font-size:40px">${cur?'Founding member':`Welcome, ${esc(S.me.name.split(' ')[0])}.`}</h2>
+  <p style="color:var(--soft);margin:12px 0 8px">${cur?`You’re on the ${esc(cur)} plan. Founding rates stay locked while you’re a member.`:'Your application was approved. Join as a founding member to request seats, host and message.'}</p>
+  ${PLANS.map(pl=>`<button class="plan ${S.planSel===pl.k?'on':''}" data-plan="${pl.k}"><span><b style="font-weight:500;font-size:16px">${pl.name}</b><br><span style="font-size:12px;color:${pl.k==='annual'?'var(--gold)':'var(--mute)'}">${pl.note}</span></span><span style="text-align:right"><span style="font-family:'Cormorant Garamond',serif;font-size:30px">${pl.price}</span><br><span style="font-size:12px;color:var(--mute)">${pl.per}</span></span></button>`).join('')}
+  <div style="margin-top:20px">${['Unlimited gatherings in every Rally city','Host your own tables','Message any member','Founding rate, locked in'].map(t=>`<p style="font-size:14px;color:var(--soft);padding:6px 0">— ${t}</p>`).join('')}</div>
+  <div style="flex:1;min-height:20px"></div>
+  ${cur?`<button class="btn ghost" data-act="soon">Manage billing</button>`:`<button class="btn" data-act="pay">Become a member</button><button class="note" data-act="later" style="background:none;border:0;width:100%;min-height:40px">Not now</button>`}
+  <p class="note" style="margin-top:4px">Sample prices for testing.</p></div>`},
+
+setup:()=>{const m=S.me,opts=['Lounge evenings','Whisky tasting','Padel','Tennis','Golf','Supper clubs','Wine','Classic cars','Art and galleries','Running','Boxing','Mentorship','Business breakfasts','Sailing','Watches','Travel'];
+  const E=S.editing;return `<div class="screen">${E?backBtn:''}<p class="eb">${E?'Profile':'Your profile · Last step'}</p><h2 style="font-size:36px">${E?'Edit profile':'Let members know you'}</h2>
+  ${E?`<label class="lbl" for="pf-title">Role and company</label><input class="field" id="pf-title" value="${esc(m.title)}"><label class="lbl" for="pf-city">City</label><input class="field" id="pf-city" value="${esc(m.city)}">`:''}
+  <div class="row" style="justify-content:space-between;margin-top:20px"><span class="lbl" style="margin:0">Photos</span><span style="font-size:12px;color:var(--mute)">${m.photos.length} of 5</span></div>
+  <div class="pgrid">${[0,1,2,3,4].map(i=>{const u=m.photos[i];return u?`<div class="slot ${i===0?'big':''}"><img src="${u}" alt="Your photo ${i+1}"><button class="x" data-rmph="${i}" aria-label="Remove photo ${i+1}">×</button>${i===0?'<span class="tagm">Main</span>':`<button class="mk" data-mainph="${i}">Make main</button>`}</div>`:`<label class="slot empty ${i===0?'big':''}" aria-label="Add photo">+<input type="file" accept="image/*" multiple data-addph style="display:none"></label>`}).join('')}</div>
+  <p style="font-size:12px;color:var(--mute);margin-top:8px">Add up to 5. Your main photo shows on requests and in the members list. A clear face photo works best.</p>
+  <span class="lbl">Open to</span><div class="chips">${opts.map(o=>`<button class="chip ${m.open.includes(o)?'on':''}" data-open="${esc(o)}">${o}</button>`).join('')}</div>
+  <label class="lbl" for="bio1">One line about you</label><input class="field" id="bio1" maxlength="90" placeholder="Architect, bad golfer, good company." value="${esc(m.bio)}">
+  <div style="flex:1;min-height:24px"></div><button class="btn" data-act="${E?'save-profile':'finish'}" ${m.open.length&&m.photos.length?'':'disabled'}>${E?'Save':'Finish'}</button><p class="note">${m.photos.length?(E?'Members see changes right away.':'You can change this anytime in Settings.'):'Add at least one photo to continue.'}</p></div>`},
+
+members:()=>{const ints=['All',...new Set(S.members.flatMap(m=>m.open))];return `<div class="screen"><p class="eb">Members · Milan</p><h2 style="font-size:36px">Who’s around</h2>
+  <input class="field" id="msearch" style="margin-top:16px" placeholder="Search by name, role or industry" value="${esc(S.mq)}" autocomplete="off">
+  <div class="chips" style="flex-wrap:nowrap;overflow-x:auto;margin:12px -22px 4px;padding:0 22px;scrollbar-width:none">${ints.map(t=>`<button class="chip ${S.mint===t?'on':''}" style="flex:none" data-mint="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div id="mlist">${mlist()}</div></div>${nav()}`},
+
+profile:()=>{const m=mem(S.cur),own=S.cur===0,ph=own?S.me.photos:[],n=own?ph.length:(m.nph||1);
+  const slides=own&&ph.length?ph.map((u,i)=>`<div><img src="${u}" alt="${esc(m.name)}, photo ${i+1}"></div>`):Array.from({length:Math.max(1,n)},(_,i)=>`<div style="background:linear-gradient(${160+i*25}deg,${COLORS[(m.id+i)%COLORS.length]},#120D0B);display:grid;place-items:center">${i===0?av({...m,photo:''},120):`<span style="font-size:11px;letter-spacing:.18em;color:#F2EBDD88;text-transform:uppercase">Photo ${i+1}</span>`}</div>`);
+  return `<div class="screen" style="padding-top:0"><div style="position:relative"><div class="car" id="car">${slides.join('')}</div><button class="back" data-act="back" style="position:absolute;top:50px;left:0;margin:0;background:#0008;padding:0 12px">‹ Back</button></div>
+  <div class="dots" id="dots">${slides.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
+  <p class="eb">${own?'Your profile · how members see it':'Member · '+esc(m.industry)}</p><h2 style="font-size:40px">${esc(m.name)}, ${m.age}</h2><p style="color:var(--mute);font-size:13px;margin:6px 0 0">${esc(m.title)} · ${esc(m.city||'Milan')}</p>${m.bio?`<p class="sec">${esc(m.bio)}</p>`:''}
+  <span class="lbl" style="margin-top:22px">Open to</span><div class="chips">${m.open.map(o=>`<span class="chip">${esc(o)}</span>`).join('')}</div>
+  <div style="flex:1;min-height:24px"></div>${own?`<button class="btn ghost" data-act="edit">Edit profile</button>`:`<div class="row"><button class="btn" style="flex:1.5" data-act="meetup">Propose a meetup</button><button class="btn ghost" style="flex:1" data-act="msg-mem">Message</button></div>
+  <p class="note"><button class="link" data-act="report-mem">Report</button> · <button class="link" data-act="block-mem">Block</button></p>`}</div>`},
+
+messages:()=>`<div class="screen"><p class="eb">Inbox</p><h2 style="font-size:36px">Messages</h2>
+  ${S.threads.map((t,i)=>{if(isB(t.with)||!t.msgs.length)return '';const m=mem(t.with),last=t.msgs[t.msgs.length-1];return `<button class="li" data-th="${i}" style="align-items:flex-start"><span class="row" style="align-items:flex-start">${av(m,44)}<span><b style="font-weight:500">${esc(m.name)}</b><br><span style="font-size:13px;color:var(--mute)">${last.me?'You: ':''}${esc(last.t)}</span></span></span><span style="font-size:11px;color:var(--mute)">${t.time}</span></button>`}).join('')}</div>${nav()}`,
+
+thread:()=>{const t=S.threads[S.cur],m=mem(t.with);return `<div class="screen" style="padding-bottom:0">${backBtn}<div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><button class="row" data-mem="${m.id}" aria-label="View ${esc(m.name)}’s profile" style="flex:1;background:none;border:0;padding:0;text-align:left;min-height:44px">${av(m,36)}<div><b style="font-weight:500">${esc(m.name)} <span style="color:var(--mute);font-weight:400">›</span></b><div style="font-size:12px;color:var(--mute)">${esc(m.title)} · View profile</div></div></button><button class="chip" data-act="thread-menu" aria-label="More options" style="min-width:44px">···</button></div>
+  <div style="display:flex;flex-direction:column;flex:1;padding:10px 0" id="msgs">${t.msgs.map(x=>`<div class="bubble ${x.me?'me':'them'}">${esc(x.t)}</div>`).join('')}</div></div>
+  <form id="send" class="row" style="padding:10px 16px 24px;border-top:1px solid var(--line)"><input class="field" id="msgin" placeholder="Write a message" autocomplete="off"><button class="btn" style="width:auto;padding:0 16px">Send</button></form>`},
+
+group:()=>{const e=S.events.find(x=>x.id===S.cur),g=S.groups[e.id]||(S.groups[e.id]=[{from:e.host===0?(e.going[0]??2):e.host,t:e.host===0?'Looking forward to it.':'Welcome to the table. See you there.'}]);
+  return `<div class="screen" style="padding-bottom:0">${backBtn}<div style="padding-bottom:12px;border-bottom:1px solid var(--line)"><b style="font-weight:500">${esc(e.title)}</b><div style="font-size:12px;color:var(--mute)">${esc(e.day)} · ${e.taken} at the table</div></div>
+  <div style="display:flex;flex-direction:column;flex:1;padding:10px 0" id="msgs">${g.filter(x=>!isB(x.from)).map(x=>x.from===0?`<div class="bubble me">${esc(x.t)}</div>`:`<button class="link" data-mem="${x.from}" style="font-size:11px;color:var(--mute);margin-top:10px;align-self:flex-start;text-decoration:none">${esc(mem(x.from).name)} ›</button><div class="bubble them" style="margin-top:3px">${esc(x.t)}</div>`).join('')}</div></div>
+  <form id="gsend" class="row" style="padding:10px 16px 24px;border-top:1px solid var(--line)"><input class="field" id="gin" placeholder="Message the table" autocomplete="off"><button class="btn" style="width:auto;padding:0 16px">Send</button></form>`},
+
+notifs:()=>`<div class="screen">${backBtn}<div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="eb">Activity</p><h2 style="font-size:36px">Notifications</h2></div>${unread()?'<button class="link" data-act="read-all">Mark all read</button>':''}</div>
+  <div style="margin-top:14px">${S.notifs.map((n,i)=>`<button class="ni ${n.read?'':'un'}" data-notif="${i}">${esc(n.t)}<small>${esc(n.when)}</small></button>`).join('')||'<p class="sec">Nothing yet.</p>'}</div>
+  ${S.settings.push?'':'<button class="btn ghost" style="margin-top:20px" data-act="perm">Turn on notifications</button>'}</div>`,
+
+feedback:()=>{const x=S.past.find(p=>p.id===S.cur),f=S.fb||(S.fb={went:'',again:'',unsafe:false}),ok=f.went==='no'||(f.went==='yes'&&f.again);
+  return `<div class="screen">${backBtn}<p class="eb">${esc(x.day)} · ${esc(x.place)}</p><h2 style="font-size:34px">How was “${esc(x.title)}”?</h2><p class="sec">30 seconds. Only the Rally team sees your answers, never the host or guests.</p>
+  <span class="lbl" style="margin-top:22px">Did you go?</span><div class="chips">${[['yes','Yes, I went'],['no','No, I couldn’t make it']].map(([k,l])=>`<button class="chip ${f.went===k?'on':''}" data-fbw="${k}">${l}</button>`).join('')}</div>
+  ${f.went==='yes'?`<span class="lbl">Would you sit with this group again?</span><div class="chips">${['Definitely','Maybe','No'].map(k=>`<button class="chip ${f.again===k?'on':''}" data-fba="${k}">${k}</button>`).join('')}</div>`:''}
+  ${f.went==='no'?'<p class="note" style="text-align:left;margin-top:10px">Thanks for being honest. If you cancelled late, please give more notice next time so someone else can take the seat.</p>':''}
+  <label class="lbl" for="fb-note">Anything we should know? (optional)</label><textarea class="field" id="fb-note" placeholder="What made it good, or what would make it better"></textarea>
+  <div class="row" style="gap:12px;font-size:14px;color:var(--soft);padding:14px 0"><button class="tog ${f.unsafe?'on':''}" data-act="fb-unsafe" aria-label="Something made me feel unsafe" aria-pressed="${f.unsafe}"></button><span>Something made me uncomfortable or unsafe</span></div>
+  <div style="flex:1;min-height:16px"></div><button class="btn" data-act="fb-send" ${ok?'':'disabled'}>Send</button></div>`},
+
+safety:()=>`<div class="screen">${backBtn}<p class="eb">Support</p><h2 style="font-size:36px">Safety and reporting</h2>
+  <h3 style="font-size:24px;margin-top:22px">How reporting works</h3><p class="sec">Report any member, message or gathering from its page. A person on the Rally team reviews every report within 24 hours. Members who break the rules are removed.</p>
+  <h3 style="font-size:24px;margin-top:20px">Blocking</h3><p class="sec">Block anyone from their profile or your chat. They won’t see you, your gatherings or your messages, and they aren’t told.</p>
+  <h3 style="font-size:24px;margin-top:20px">Before you meet</h3><p class="sec">Gatherings are organized by members, not by Rally. Meet in public venues, tell someone where you’re going, and leave whenever you like.</p>
+  <h3 style="font-size:24px;margin-top:20px">In an emergency</h3><p class="sec">Call local emergency services: 112 in Italy and the EU, 911 in the US.</p>
+  <h3 style="font-size:24px;margin-top:20px">Contact us</h3><p class="sec">[your support email]</p>
+  <button class="btn" style="margin-top:24px" data-act="report-gen">Report a problem</button></div>`,
+
+terms:()=>`<div class="screen">${backBtn}<p class="eb">Legal</p><h2 style="font-size:36px">Terms and privacy</h2><p class="note" style="text-align:left">Plain-language summary for the prototype. Your lawyer writes the real terms.</p>
+  ${['Rally is a platform. Members create and run their own gatherings; Rally does not organize, host or supervise them.','You must be 21 or older to join.','Zero tolerance: harassment, threats, discrimination or abuse get you removed.','Hosts are responsible for their own events, venues and guests.','You take part in gatherings at your own risk.','Show up when you say you will. Repeated no-shows can lose you your membership.','We use your profile to review your application and show it to members. We never sell your data, and you can delete your account at any time.'].map(t=>`<p class="sec" style="padding:10px 0;border-bottom:1px solid #2A201B;margin:0">${t}</p>`).join('')}</div>`,
+
+blocked:()=>`<div class="screen">${backBtn}<p class="eb">Privacy</p><h2 style="font-size:36px">Blocked members</h2>
+  ${S.blocked.map(id=>{const m=mem(id);return `<div class="li"><span class="row">${av(m,36)}${esc(m.name)}</span><button class="chip" data-unblock="${id}">Unblock</button></div>`}).join('')||'<p class="sec" style="margin-top:16px">You haven’t blocked anyone.</p>'}</div>`,
+
+me:()=>{const s=S.settings,m=S.me;return `<div class="screen"><p class="eb">Account</p><h2 style="font-size:36px">Settings</h2>
+  <div class="row" style="margin:18px 0 6px">${av(mem(0),52)}<div><b style="font-weight:500">${esc(m.name)}, ${m.age}</b><div style="font-size:12px;color:var(--mute)">${esc(m.title)} · ${esc(m.city)}</div>${m.bio?`<div style="font-size:13px;color:var(--soft);margin-top:2px">${esc(m.bio)}</div>`:''}<div style="font-size:12px;color:var(--gold);margin-top:4px">Show-up record · No missed gatherings</div></div></div>
+  <span class="lbl">Profile</span><button class="li" data-act="view-me">View my profile <span style="color:var(--mute)">${S.me.photos.length} photo${S.me.photos.length===1?'':'s'} ›</span></button><button class="li" data-act="edit">Edit profile <span style="color:var(--mute)">›</span></button><button class="li" data-act="membership">Membership <span style="color:var(--mute)">${m.plan?'Founding · '+esc(m.plan):'Not active'} ›</span></button>
+  <span class="lbl">Privacy</span>${[['hideCo','Hide me from members at my company'],['industry','Show my industry on events']].map(([k,l])=>`<div class="li">${l}<button class="tog ${s[k]?'on':''}" data-set="${k}" aria-label="${l}" aria-pressed="${s[k]}"></button></div>`).join('')}<button class="li" data-act="blocked">Blocked members <span style="color:var(--mute)">${S.blocked.length||''} ›</span></button>
+  <span class="lbl">Notifications</span>${[['push','Allow notifications'],['evReq','Event requests'],['msg','Messages']].map(([k,l])=>`<div class="li">${l}<button class="tog ${s[k]?'on':''}" data-set="${k}" aria-label="${l}" aria-pressed="${s[k]}"></button></div>`).join('')}
+  <span class="lbl">Support</span><button class="li" data-act="safety">Safety and reporting <span style="color:var(--mute)">›</span></button><button class="li" data-act="terms">Terms and privacy <span style="color:var(--mute)">›</span></button><div class="li" style="color:var(--mute);font-size:14px">Contact <span>[your support email]</span></div>
+  <button class="li" data-act="signout" style="color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:13px;border:0">Sign out</button><button class="li" data-act="delete" style="color:#E58E7A;font-size:14px;border:0;min-height:40px">Delete account</button></div>${nav()}`}
+};
+
+function render(){
+  $('#app').innerHTML=(V[S.screen]||V.welcome)();
+  if(S.code)$('#app').insertAdjacentHTML('beforeend',`<div class="modal" data-act="closecode"><form class="sheet" id="codeform"><p class="eb">Invite code</p><h2 style="font-size:32px;margin-bottom:14px">Enter your code</h2><input class="field" id="codein" placeholder="Any code works in the prototype" autocomplete="off"><button class="btn" style="margin-top:14px">Continue</button></form></div>`);
+  if(S.pay){const pl=PLANS.find(x=>x.k===S.planSel);$('#app').insertAdjacentHTML('beforeend',`<div class="modal" data-act="closepay"><div class="sheet"><p class="eb">Confirm membership</p><h2 style="font-size:32px">${pl.name} · ${pl.price}</h2><p style="color:var(--soft);margin:10px 0 18px">Billed ${pl.per.replace('per ','')}ly. ${pl.note}.</p><button class="btn" data-act="confirmpay">Confirm</button><p class="note">Prototype: no payment is taken.</p></div></div>`)}
+  if(S.sheet){const k=S.sheet,m=k.id!=null?mem(k.id):null;let h='';
+    if(k.kind==='report'){h=`<p class="eb">Report ${k.what==='ev'?'gathering':k.what==='gen'?'a problem':esc(m.name)}</p><h2 style="font-size:30px;margin-bottom:12px">What’s wrong?</h2>${['Harassment or threats','Fake or misleading profile','Unsafe behavior at a gathering','Discrimination','Spam or selling','Something else'].map(t=>`<button class="li" data-reason="${t}">${t}<span style="color:var(--mute)">›</span></button>`).join('')}<p class="note">A person reviews every report within 24 hours.</p>`}
+    if(k.kind==='block'){h=`<p class="eb">Block</p><h2 style="font-size:30px">Block ${esc(m.name)}?</h2><p class="sec" style="margin:10px 0 18px">They won’t see your profile, gatherings or messages, and you won’t see theirs. They aren’t told.</p><button class="btn" data-act="confirm-block">Block</button><button class="btn ghost" style="margin-top:10px" data-act="close-sheet">Cancel</button>`}
+    if(k.kind==='menu'){h=`<p class="eb">${esc(m.name)}</p><button class="li" data-act="report-mem">Report</button><button class="li" data-act="block-mem">Block</button><button class="li" data-act="close-sheet" style="color:var(--mute)">Cancel</button>`}
+    if(k.kind==='cancel'){h=`<p class="eb">Release your seat</p><h2 style="font-size:30px">Can’t make it?</h2><p class="sec" style="margin:10px 0 18px">Cancel at least 24 hours ahead so someone else can take the seat. Late cancellations and no-shows lower your priority for future seats.</p><button class="btn" data-act="confirm-cancel">Release seat</button><button class="btn ghost" style="margin-top:10px" data-act="close-sheet">Keep my seat</button>`}
+    if(k.kind==='signin'){h=k.sent?`<p class="eb">Check your inbox</p><h2 style="font-size:30px">We sent you a link</h2><p class="sec" style="margin:10px 0 18px">Tap the link we sent to <b style="color:var(--ink);font-weight:500">${esc(k.email)}</b> to sign in. It expires in 15 minutes.</p><button class="btn" data-act="open-link">Prototype: open the link</button><button class="btn ghost" style="margin-top:10px" data-act="signin">Use a different email</button>`
+      :`<p class="eb">Welcome back</p><h2 style="font-size:30px;margin-bottom:16px">Sign in to Rally</h2><button class="btn" style="background:var(--ink);color:#1A1210;text-transform:none;letter-spacing:0;font-size:15px" data-act="apple-in"> Continue with Apple</button>
+      <div class="row" style="margin:16px 0;color:var(--mute);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>or<span style="flex:1;height:1px;background:var(--line)"></span></div>
+      <form id="signform"><label class="lbl" for="si-email" style="margin-top:0">Email</label><input class="field" id="si-email" type="email" placeholder="you@example.com" autocomplete="email"><button class="btn ghost" style="margin-top:12px">Email me a sign-in link</button></form>
+      <p class="note">No password needed. Not a member yet? <button class="link" data-act="apply-from-signin">Apply</button></p>`}
+    if(k.kind==='perm'){h=`<p class="eb">Stay in the loop</p><h2 style="font-size:30px">Turn on notifications?</h2><p class="sec" style="margin:10px 0 18px">Know when a host approves you, a seat opens up, or a gathering changes. Nothing else.</p><button class="btn" data-act="perm-yes">Allow notifications</button><button class="btn ghost" style="margin-top:10px" data-act="close-sheet">Not now</button>`}
+    if(k.kind==='evcancel'){h=`<p class="eb">Cancel gathering</p><h2 style="font-size:30px">Call it off?</h2><p class="sec" style="margin:10px 0 18px">Everyone at the table and everyone with a request is notified right away. Cancelling often lowers your standing as a host.</p><button class="btn" style="background:#E58E7A" data-act="ev-cancel-yes">Cancel gathering</button><button class="btn ghost" style="margin-top:10px" data-act="close-sheet">Keep it</button>`}
+    if(k.kind==='city'){h=`<p class="eb">Your city</p><h2 style="font-size:30px;margin-bottom:8px">Where are you?</h2>${[['Milan','Open · '+S.events.length+' gatherings coming up'],['Turin','Opening soon'],['Rome','Planned for 2027']].map(([c,t])=>`<button class="li" data-city="${c}"><span>${c}<br><span style="font-size:12px;color:var(--mute)">${t}</span></span><span style="color:var(--gold)">${S.city===c?'Selected':''}</span></button>`).join('')}`}
+    if(k.kind==='delete'){h=`<p class="eb">Delete account</p><h2 style="font-size:30px">Delete your account?</h2><p class="sec" style="margin:10px 0 18px">This permanently removes your profile, messages and gatherings. An active subscription must also be cancelled in your App Store settings.</p><button class="btn" style="background:#E58E7A" data-act="confirm-delete">Delete permanently</button><button class="btn ghost" style="margin-top:10px" data-act="close-sheet">Keep my account</button>`}
+    $('#app').insertAdjacentHTML('beforeend',`<div class="modal" data-act="close-sheet"><div class="sheet">${h}</div></div>`)}
+  const ms=$('#msgs');if(ms)ms.scrollTop=ms.scrollHeight;
+}
+
+function login(){S.sheet=null;if(!S.me.plan)S.me.plan='annual';S.stack=[];S.cur=null;tab('events');toast('Welcome back, '+S.me.name.split(' ')[0])}
+function enter(){const a=S.app;if(a.first.trim()){S.me.name=a.first.trim()+' '+a.last.trim();if(a.role)S.me.title=a.role;if(a.city)S.me.city=a.city;if(a.dob)S.me.age=ageOf(a.dob)}if(a.interests.length)S.me.open=a.interests.map(i=>i==='Padel'?'Padel':i);S.tab='events';S.screen='plan';S.stack=[];S.cur=null;S.code=false;render()}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button,[data-act]');if(!b)return;const d=b.dataset;
+  if(d.tab){tab(d.tab);return}
+  if(d.ev){go('detail',+d.ev);return}
+  if(d.mem){go('profile',+d.mem);return}
+  if(d.th){go('thread',+d.th);return}
+  if(d.filter){S.filter=d.filter;render();return}
+  if(d.int){const a=S.app.interests,i=a.indexOf(d.int);i<0?a.push(d.int):a.splice(i,1);render();return}
+  if(d.dtype){S.draft.type=d.dtype;render();return}
+  if(d.mode){S.draft.mode=d.mode;render();return}
+  if(d.plan){S.planSel=d.plan;render();return}
+  if(d.open){const o=S.me.open,i=o.indexOf(d.open);i<0?o.push(d.open):o.splice(i,1);render();return}
+  if(d.ok||d.no){const e=S.events.find(x=>x.id===S.cur),id=+(d.ok||d.no),m=mem(id);e.reqs=e.reqs.filter(x=>x!==id);if(d.ok){if(e.taken>=e.seats){toast('Table is full. Add seats first.');e.reqs.push(id);return}e.going.push(id);e.taken++;toast(m.name.split(' ')[0]+' is in. We’ve let them know.')}else toast('Declined. '+m.name.split(' ')[0]+' won’t see a reason.');render();return}
+  if(d.reason){const k=S.sheet;S.sheet=null;render();toast('Report received. We’ll review it within 24 hours.');return}
+  if(d.unblock){S.blocked=S.blocked.filter(x=>x!==+d.unblock);render();toast('Unblocked');return}
+  if(d.rmph!==undefined){S.me.photos.splice(+d.rmph,1);syncPh();render();return}
+  if(d.mainph!==undefined){const i=+d.mainph,a=S.me.photos;a.unshift(a.splice(i,1)[0]);syncPh();render();toast('Main photo updated');return}
+  if(d.notif!==undefined){const n=S.notifs[+d.notif];n.read=true;if(n.go[0]==='feedback'){S.fb=null;if(S.past.find(p=>p.id===n.go[1]).fb){toast('Thanks, you already answered');render();return}}if(['detail','requests'].includes(n.go[0])&&!S.events.some(e=>e.id===n.go[1])){toast('That gathering was cancelled');render();return}go(n.go[0],n.go[1]);return}
+  if(d.fbopen){S.fb=null;go('feedback',+d.fbopen);return}
+  if(d.fbw){S.fb.went=d.fbw;if(d.fbw==='no')S.fb.again='';render();return}
+  if(d.fba){S.fb.again=d.fba;render();return}
+  if(d.city){S.city=d.city;S.sheet=null;render();if(d.city!=='Milan')toast('Showing '+d.city);return}
+  if(d.mint){S.mint=d.mint;render();return}
+  if(d.set){S.settings[d.set]=!S.settings[d.set];render();return}
+  const a=d.act;if(!a)return;
+  if((a==='closecode'||a==='closepay'||a==='close-sheet')&&b.classList.contains('modal')&&ev.target!==b)return;
+  ({
+   back,
+   apply:()=>{S.step=1;go('apply')},
+   code:()=>{S.code=true;render();setTimeout(()=>$('#codein')?.focus(),50)},
+   closecode:()=>{S.code=false;render()},
+   next:()=>{if(S.step<4){S.step++;render()}else{S.stack=[];S.screen='review';render()}},
+   agree:()=>{S.app.agree=!S.app.agree;render()},
+   'agree-terms':()=>{S.app.terms=!S.app.terms;render()},
+   terms:()=>go('terms'),
+   safety:()=>go('safety'),
+   blocked:()=>go('blocked'),
+   edit:()=>{S.editing=true;go('setup')},
+   'save-profile':()=>{const m=S.me;m.bio=($('#bio1')?.value||'').trim();m.title=($('#pf-title')?.value||m.title).trim();m.city=($('#pf-city')?.value||m.city).trim();S.editing=false;back();toast('Profile saved')},
+   group:()=>go('group'),
+   notifs:()=>go('notifs'),
+   'read-all':()=>{S.notifs.forEach(n=>n.read=true);render()},
+   perm:()=>{S.sheet={kind:'perm'};render()},
+   'perm-yes':()=>{S.settings.push=true;S.settings.msg=true;S.sheet=null;render();toast('Notifications on')},
+   city:()=>{S.sheet={kind:'city'};render()},
+   'city-notify':()=>toast('Done. We’ll tell you when Rally opens in '+S.city+'.'),
+   'fb-unsafe':()=>{S.fb.unsafe=!S.fb.unsafe;render()},
+   'fb-send':()=>{const x=S.past.find(p=>p.id===S.cur);x.fb={...S.fb,note:($('#fb-note')?.value||'').trim()};const u=S.fb.unsafe;S.fb=null;S.notifs.forEach(n=>{if(n.go[0]==='feedback'&&n.go[1]===x.id)n.read=true});back();toast('Thanks. Only the Rally team sees this.');if(u)setTimeout(()=>{S.sheet={kind:'report',what:'ev'};render()},900)},
+   'ev-edit':()=>{const e=S.events.find(x=>x.id===S.cur);S.editEv=e.id;S.draft={title:e.title,type:e.type,when:e.day,seats:String(e.seats),place:e.place,mode:e.mode,photo:e.photo||''};go('host')},
+   'ev-ph-rm':()=>{S.draft.photo='';render()},
+   'ev-cancel':()=>{S.sheet={kind:'evcancel'};render()},
+   'ev-cancel-yes':()=>{const e=S.events.find(x=>x.id===S.cur),n=e.going.length+e.reqs.length;S.events=S.events.filter(x=>x!==e);S.sheet=null;tab('events');toast('Gathering cancelled. '+(n?n+' '+(n>1?'people were':'person was')+' notified.':'Nobody had joined yet.'))},
+   'view-me':()=>go('profile',0),
+   cal:()=>toast('Added to your calendar'),
+   'report-ev':()=>{S.sheet={kind:'report',what:'ev'};render()},
+   'report-gen':()=>{S.sheet={kind:'report',what:'gen'};render()},
+   'report-mem':()=>{const id=S.screen==='thread'?S.threads[S.cur].with:S.cur;S.sheet={kind:'report',what:'mem',id};render()},
+   'block-mem':()=>{const id=S.screen==='thread'?S.threads[S.cur].with:S.cur;S.sheet={kind:'block',id};render()},
+   'thread-menu':()=>{S.sheet={kind:'menu',id:S.threads[S.cur].with};render()},
+   'close-sheet':()=>{S.sheet=null;render()},
+   'confirm-block':()=>{const id=S.sheet.id,n=mem(id).name;S.blocked.push(id);S.sheet=null;tab(S.tab==='messages'?'messages':'members');toast(n+' is blocked')},
+   'confirm-cancel':()=>{const e=S.events.find(x=>x.id===S.cur),wasFull=e.taken>=e.seats;e.state='';e.taken--;S.sheet=null;render();toast(wasFull?'Seat released. The first person on the waitlist gets it.':'Seat released. Thanks for the notice.')},
+   signin:()=>{S.sheet={kind:'signin'};render();setTimeout(()=>$('#si-email')?.focus(),50)},
+   'apple-in':()=>login(),
+   'open-link':()=>login(),
+   'apply-from-signin':()=>{S.sheet=null;S.step=1;go('apply')},
+   delete:()=>{S.sheet={kind:'delete'};render()},
+   'confirm-delete':()=>{S.sheet=null;S.stack=[];S.screen='welcome';S.me.plan='';S.me.photo='';S.me.photos=[];S.me.bio='';S.app={first:'',last:'',role:'',city:'',dob:'',terms:false,li:'',ig:'',by:'',interests:[],bio:'',agree:false};render();toast('Your account has been deleted')},
+   approve:enter,
+   host:()=>{S.draft=null;S.editEv=null;go('host')},
+   publish:()=>{const d=S.draft;if(!d.title.trim()||!d.place.trim()){toast('Add a title and a place first');return}
+     if(S.editEv){const e=S.events.find(x=>x.id===S.editEv),seats=Math.max(e.taken,2,parseInt(d.seats)||e.seats);if((parseInt(d.seats)||0)<e.taken)toast('Seats can’t go below the '+e.taken+' already taken');Object.assign(e,{title:d.title,type:d.type,day:d.when||e.day,place:d.place,seats,mode:d.mode,photo:d.photo});S.editEv=null;S.draft=null;back();setTimeout(()=>toast('Saved. '+(e.going.length?'Everyone at the table was notified.':'Members see the changes now.')),(parseInt(d.seats)||0)<e.taken?2300:0);return}
+     S.events.unshift({id:Date.now(),type:d.type,day:d.when||'Date to be set',title:d.title,place:d.place,seats:Math.max(2,parseInt(d.seats)||4),taken:1,host:0,mode:d.mode,c:'#4A1519',state:'in',reqs:[],going:[],photo:d.photo||''});
+     const ne=S.events[0],pool=[2,4,1,5,3].sort(()=>Math.random()-.5);
+     [0,1].forEach(k=>setTimeout(()=>{if(!S.events.includes(ne))return;const m=mem(pool[k]);if(ne.mode==='open'){if(ne.taken<ne.seats){ne.going.push(m.id);ne.taken++;notify(m.name+' took a seat at “'+ne.title+'”',['detail',ne.id])}}else{ne.reqs.push(m.id);notify('New request from '+m.name+' for “'+ne.title+'”',['requests',ne.id])}},3000+k*3500));
+     S.filter='All';S.stack=[];S.screen='events';render();toast('Published to members')},
+   seat:()=>{const e=S.events.find(x=>x.id===S.cur);
+     if(e.state==='in'){S.sheet={kind:'cancel'};render();return}
+     else if(e.state==='req'){e.state='';toast('Request withdrawn')}
+     else if(e.state==='wait'){e.state='';toast('You left the waitlist')}
+     else if(e.taken>=e.seats){e.state='wait';toast('You’re first on the waitlist');setTimeout(()=>{if(e.state==='wait'){e.state='in';notify('A seat opened at “'+e.title+'”. You’re in.',['detail',e.id])}},6000)}
+     else if(e.mode==='open'){e.state='in';e.taken++;toast('You’re in. See you there.')}
+     else{e.state='req';toast('Request sent to the host');setTimeout(()=>{if(e.state==='req'&&e.taken<e.seats){e.state='in';e.taken++;notify(mem(e.host).name+' approved your seat at “'+e.title+'”',['detail',e.id])}},3500)}
+     render()},
+   pay:()=>{S.pay=true;render()},
+   closepay:()=>{S.pay=false;render()},
+   confirmpay:()=>{S.me.plan=PLANS.find(x=>x.k===S.planSel).name.toLowerCase();S.pay=false;S.screen='setup';render();toast('Welcome, founding member')},
+   later:()=>{S.screen='setup';render();toast('You can join anytime from Settings')},
+   membership:()=>go('plan'),
+   finish:()=>{S.me.bio=($('#bio1')?.value||'').trim();S.editing=false;tab('events');toast('Welcome to Rally, '+S.me.name.split(' ')[0]);setTimeout(()=>{if(!S.settings.push){S.sheet={kind:'perm'};render()}},1200)},
+   reqs:()=>go('requests'),
+   'open-reqs':()=>{const e=S.events.find(x=>x.host===0&&x.reqs.length);go('requests',e.id)},
+   'msg-host':()=>{const e=S.events.find(x=>x.id===S.cur);openThread(e.host,`Hi, I’d like to join “${e.title}”.`)},
+   'msg-mem':()=>openThread(S.cur,''),
+   meetup:()=>{const m=mem(S.cur);openThread(m.id,`Would you be up for ${m.open[0].toLowerCase()} next week?`)},
+   'tab-messages':()=>tab('messages'),
+   soon:()=>toast('Not in this prototype yet'),
+   signout:()=>{S.stack=[];S.screen='welcome';S.app.agree=false;render()}
+  })[a]?.();
+});
+function openThread(id,draft){let i=S.threads.findIndex(t=>t.with===id);if(i<0){S.threads.unshift({with:id,time:'Now',msgs:[]});i=0}go('thread',i);const inp=$('#msgin');if(inp){inp.value=draft;inp.focus()}}
+
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.k!==undefined){S.app[t.dataset.k]=t.value;const a=S.app,st=S.step,ok=st===1?(a.first.trim()&&a.last.trim()&&a.role&&a.city&&a.dob&&ageOf(a.dob)>=21&&a.li):st===3?a.bio.trim().length>10:true;const n=document.querySelector('[data-act=next]');if(n)n.disabled=!ok}
+  if(t.dataset.d!==undefined)S.draft[t.dataset.d]=t.value;
+  if(t.id==='msearch'){S.mq=t.value;$('#mlist').innerHTML=mlist()}
+});
+document.addEventListener('change',ev=>{if(ev.target.dataset.evph!==undefined&&ev.target.files[0]){S.draft.photo=URL.createObjectURL(ev.target.files[0]);render();return}if(ev.target.dataset.k==='dob'){S.app.dob=ev.target.value;render();return}if(ev.target.dataset.addph!==undefined){const fs=[...ev.target.files].filter(f=>f.type.startsWith('image/'));const room=5-S.me.photos.length;if(fs.length>room)toast('You can have up to 5 photos');fs.slice(0,room).forEach(f=>S.me.photos.push(URL.createObjectURL(f)));syncPh();render();return}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='bio1')S.me.bio=t.value;if(t.id==='pf-title')S.me.title=t.value;if(t.id==='pf-city')S.me.city=t.value});
+document.addEventListener('scroll',ev=>{if(ev.target.id!=='car')return;const c=ev.target,i=Math.round(c.scrollLeft/c.clientWidth);document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
+document.addEventListener('submit',ev=>{ev.preventDefault();
+  if(ev.target.id==='signform'){const v=$('#si-email').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Enter a valid email');return}S.sheet={kind:'signin',sent:true,email:v};render();return}
+  if(ev.target.id==='gsend'){const v=$('#gin').value.trim();if(!v)return;const e=S.events.find(x=>x.id===S.cur),g=S.groups[e.id];g.push({from:0,t:v});render();const who=e.host===0?(e.going[0]??2):e.host;setTimeout(()=>{g.push({from:who,t:['Perfect.','See you all there.','Count me in. I’ll be a few minutes early.'][g.length%3]});if(S.screen==='group')render()},1800);return}
+  if(ev.target.id==='codeform'){if(!$('#codein').value.trim()){toast('Enter a code');return}enter()}
+  if(ev.target.id==='send'){const v=$('#msgin').value.trim();if(!v)return;const t=S.threads[S.cur];t.msgs.push({me:1,t:v});t.time='Now';S.threads.unshift(S.threads.splice(S.cur,1)[0]);S.cur=0;render();
+    setTimeout(()=>{t.msgs.push({me:0,t:['Sounds good.','Perfect, see you then.','Works for me. I’ll book a table.'][t.msgs.length%3]});if(S.screen==='thread')render()},1800)}
+});
+render();
+}
+</script>
+</body>
+</html>

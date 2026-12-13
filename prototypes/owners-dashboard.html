@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally owners</title>
+<meta name="claude:search" content="A clickable prototype of the owners’ admin dashboard for Rally, a private members’ club app. Owners review membership applications, handle safety reports, manage members and gatherings, track revenue, and see a shared activity log. Dark, candlelit look with gold accents and a serif display face, laid out as a sidebar dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120D0B;--side:#0D0908;--panel:#1C1512;--line:#2E231E;--ink:#F2EBDD;--soft:#B3A591;--mute:#8C7F70;--gold:#C9A04E;--wine:#4A1519;--red:#E58E7A;--green:#8FC79A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;margin:0;line-height:1.08}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{padding:0 10px 22px}.brand b{display:block;font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:500;letter-spacing:.08em}.brand span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.side button{display:flex;justify-content:space-between;align-items:center;background:none;border:0;text-align:left;padding:10px 12px;min-height:42px;color:var(--soft);font-size:14px}
+.side button.on{background:var(--panel);color:var(--ink);box-shadow:inset 2px 0 var(--gold)}
+.badge{background:var(--wine);color:var(--ink);font-size:11px;padding:1px 8px;border-radius:10px}
+.badge.gold{background:var(--gold);color:#1A1210}
+.who{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.who select{background:var(--panel);border:1px solid var(--line);padding:6px 8px;width:100%;margin-top:6px;font-size:14px;color:var(--ink)}
+main{padding:34px 40px 60px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.eb{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;font-weight:500}
+.title{font-size:44px}
+.sub{color:var(--mute);font-size:14px;margin:6px 0 0}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kpi{background:var(--panel);border:1px solid var(--line);padding:18px 20px}
+.kpi .n{font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1}
+.kpi .l{font-size:13px;color:var(--soft);margin-top:6px}
+.kpi .d{font-size:12px;margin-top:4px;color:var(--mute)}
+.up{color:var(--green)}.dn{color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px 22px}
+.card h3{font-size:26px;margin-bottom:12px}
+.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--gold);min-height:2px}
+.bars i.alt{background:#6A4A2A}
+.bars b{font-weight:500;color:var(--soft);font-size:12px}
+.row{display:flex;gap:12px;align-items:center}
+.btn{border:0;background:var(--gold);color:#1A1210;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:0 16px;min-height:40px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:transparent;border:1px solid #6A2E28;color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;padding:6px 12px;font-size:13px;min-height:36px;color:var(--soft)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1A1210}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);color:var(--soft)}
+.tag.gold{border-color:var(--gold);color:var(--gold)}.tag.red{border-color:#6A2E28;color:var(--red)}.tag.green{border-color:#2F5A38;color:var(--green)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:17px;flex:none}
+.split{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.list{background:var(--panel);border:1px solid var(--line)}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px;min-height:64px}
+.item.on{background:#261C18;box-shadow:inset 2px 0 var(--gold)}
+.item small{display:block;color:var(--mute);font-size:12px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:4px 16px;font-size:14px;margin:14px 0}
+.kv span{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+textarea,input.f,select.f{width:100%;background:var(--bg);border:1px solid var(--line);padding:10px 12px;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#211814}
+.scroll{overflow-x:auto}
+.log li{list-style:none;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.log{padding:0;margin:0}
+.log b{color:var(--ink);font-weight:500}
+.log time{display:block;font-size:12px;color:var(--mute)}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#1A1210;padding:12px 16px;font-size:14px;transform:translateY(16px);opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.sample{font-size:12px;color:var(--mute);margin:-14px 0 22px}
+.mob{display:none}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:12px;gap:2px}.brand,.who{display:none}.side button{flex:none}main{padding:24px 16px 50px}.title{font-size:36px}.kv{grid-template-columns:110px minmax(0,1fr)}}
+</style>
+
+<div class="app">
+<nav class="side" id="side" aria-label="Sections"></nav>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=['#5A1A1E','#3B2A1A','#1F3328','#2A2440','#40301C','#33201F','#24323A'];
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const av=(n,i)=>`<div class="av" style="background:${COL[i%COL.length]}">${esc(ini(n))}</div>`;
+
+const OWNERS=['You','Partner'];
+const S={
+ view:'overview',owner:'You',appSel:0,appFilter:'Pending',repSel:0,mq:'',mstatus:'All',memSel:null,
+ apps:[
+  {id:1,name:'Stefano Conti',age:44,role:'Partner, Conti Architetti',city:'Milan',li:'linkedin.com/in/stefanoconti',by:'Marco Bellini',interests:['Classic cars','Golf','Supper clubs'],note:'Moved back to Milan after ten years in London. Looking for people to play golf with and good dinners. I can host a classic car morning.',status:'Pending',days:1},
+  {id:2,name:'James Whitfield',age:39,role:'VP Sales, Northwind',city:'Milan',li:'linkedin.com/in/jwhitfield',by:'Invite code RX-41',interests:['Padel','Whisky tasting','Running'],note:'American, relocated for work last spring. Great job, no friends yet. Happy to organize a padel ladder.',status:'Pending',days:2},
+  {id:3,name:'Chiara Lombardi',age:46,role:'Founder, Lombardi Studio',city:'Milan',li:'linkedin.com/in/chiaralombardi',by:'Giulia Ferri',interests:['Art and galleries','Mentorship','Wine'],note:'I run a design studio and mentor young founders. Would love to host gallery evenings.',status:'Pending',days:3},
+  {id:4,name:'Paolo Ricci',age:52,role:'CFO, Ricci Group',city:'Turin',li:'linkedin.com/in/paoloricci',by:'None',interests:['Sailing','Watches','Dinners'],note:'Based in Turin, in Milan two days a week. Sailing on weekends.',status:'Pending',days:4},
+  {id:5,name:'Leo Martin',age:31,role:'Account executive',city:'Milan',li:'',by:'None',interests:['Lounge evenings','Boxing'],note:'Want to network.',status:'Pending',days:5},
+  {id:6,name:'Henrik Dahl',age:48,role:'Director, Nordic Freight',city:'Milan',li:'linkedin.com/in/henrikdahl',by:'Daniel Weber',interests:['Sailing','Golf'],note:'Swedish, in Milan for three years. Daniel told me about the Sunday golf.',status:'Approved',days:6,by2:'Partner'},
+  {id:7,name:'Matteo Gallo',age:35,role:'Crypto trader',city:'Milan',li:'linkedin.com/in/mgallo',by:'None',interests:['Lounge evenings'],note:'Looking for investors for my project.',status:'Declined',days:8,by2:'You'}
+ ],
+ reports:[
+  {id:1,reason:'Spam or selling',subject:'Leo Bianchi',subjectId:9,by:'Andrea Rossi',where:'Messages',text:'Sent the same insurance pitch to me and two other members after the lounge evening.',hours:3,status:'Open'},
+  {id:2,reason:'Unsafe behavior at a gathering',subject:'Single malts in the lounge',where:'Gathering · hosted by Andrea Rossi',by:'Tommaso Greco',text:'One guest had far too much to drink and got aggressive with the bar staff. Host handled it, but flagging.',hours:9,status:'Open'},
+  {id:3,reason:'Fake or misleading profile',subject:'Roberto Neri',subjectId:10,by:'Marco Bellini',where:'Profile',text:'Says he is a partner at a firm I know well. They have never heard of him.',hours:20,status:'Open'},
+  {id:4,reason:'Harassment or threats',subject:'Ivan Petrov',subjectId:11,by:'Giulia Ferri',where:'Messages',text:'Repeated messages after I said no to a meeting.',hours:30,status:'Resolved',outcome:'Removed from Rally',by2:'Partner'}
+ ],
+ members:[
+  {id:1,name:'Marco Bellini',title:'Founder, Bellini Logistics',plan:'Annual',joined:'Mar 2026',attended:14,noshow:0,hosted:6,status:'Active'},
+  {id:2,name:'Andrea Rossi',title:'Managing Director, Rossi & Co',plan:'Annual',joined:'Mar 2026',attended:18,noshow:1,hosted:11,status:'Active'},
+  {id:3,name:'Tommaso Greco',title:'Head of Product, Fintra',plan:'Monthly',joined:'May 2026',attended:9,noshow:0,hosted:4,status:'Active'},
+  {id:4,name:'Giulia Ferri',title:'Partner, Ferri Ventures',plan:'Annual',joined:'Apr 2026',attended:7,noshow:0,hosted:3,status:'Active'},
+  {id:5,name:'Daniel Weber',title:'Country Manager, Nordhaus',plan:'Monthly',joined:'Jun 2026',attended:6,noshow:1,hosted:2,status:'Active'},
+  {id:6,name:'Luca Moretti',title:'Architect, Studio Moretti',plan:'Annual',joined:'Dec 2026',attended:1,noshow:0,hosted:0,status:'Active'},
+  {id:7,name:'Filippo Sala',title:'Head of Legal, Arca',plan:'Monthly',joined:'Sep 2026',attended:2,noshow:3,hosted:0,status:'Warned'},
+  {id:8,name:'Nicolò Fabbri',title:'Owner, Fabbri Wines',plan:'Annual',joined:'Jul 2026',attended:11,noshow:0,hosted:5,status:'Active'},
+  {id:9,name:'Leo Bianchi',title:'Insurance broker',plan:'Monthly',joined:'Nov 2026',attended:2,noshow:0,hosted:0,status:'Active'},
+  {id:10,name:'Roberto Neri',title:'Partner, Neri & Associati',plan:'Monthly',joined:'Nov 2026',attended:1,noshow:1,hosted:0,status:'Active'},
+  {id:11,name:'Ivan Petrov',title:'Consultant',plan:'Monthly',joined:'Oct 2026',attended:3,noshow:0,hosted:0,status:'Removed'}
+ ],
+ events:[
+  {id:1,title:'Single malts in the lounge',type:'Lounge evenings',host:'Andrea Rossi',day:'Thu 17 Dec · 19:30',seats:8,taken:6,req:2,status:'Live',flag:true},
+  {id:2,title:'Padel doubles',type:'Sports',host:'Tommaso Greco',day:'Sun 20 Dec · 09:00',seats:4,taken:2,req:0,status:'Live'},
+  {id:3,title:'Founders’ table',type:'Dinner',host:'Marco Bellini',day:'Tue 22 Dec · 20:00',seats:6,taken:2,req:1,status:'Live'},
+  {id:4,title:'Breakfast: raising a first round',type:'Business',host:'Giulia Ferri',day:'Fri 18 Dec · 08:00',seats:6,taken:3,req:0,status:'Live'},
+  {id:5,title:'Classic cars and espresso',type:'Culture',host:'Marco Bellini',day:'Sat 19 Dec · 09:30',seats:10,taken:5,req:0,status:'Live'},
+  {id:6,title:'Whisky tasting: Islay night',type:'Lounge evenings',host:'Andrea Rossi',day:'Sat 26 Dec · 21:00',seats:8,taken:3,req:2,status:'Live'},
+  {id:7,title:'Nine holes and lunch',type:'Sports',host:'Daniel Weber',day:'Sat 12 Dec · 10:00',seats:4,taken:4,req:0,status:'Done',showed:4},
+  {id:8,title:'Wine and steak',type:'Dinner',host:'Nicolò Fabbri',day:'Thu 10 Dec · 20:30',seats:8,taken:8,req:0,status:'Done',showed:7}
+ ],
+ prices:{monthly:45,annual:450},
+ log:[
+  {who:'Partner',t:'approved Henrik Dahl’s application',when:'Yesterday, 18:12'},
+  {who:'Partner',t:'removed Ivan Petrov after a harassment report',when:'Thu, 10:40'},
+  {who:'You',t:'declined Matteo Gallo’s application',when:'Wed, 21:05'},
+  {who:'You',t:'gave Filippo Sala a warning for three no-shows',when:'Tue, 09:30'}
+ ]
+};
+
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2400)}
+function log(t){const d=new Date();S.log.unshift({who:S.owner,t,when:'Today, '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})}
+const pendingApps=()=>S.apps.filter(a=>a.status==='Pending').length;
+const openReps=()=>S.reports.filter(r=>r.status==='Open').length;
+const active=()=>S.members.filter(m=>m.status!=='Removed'&&m.status!=='Suspended');
+const mrr=()=>active().reduce((n,m)=>n+(m.plan==='Annual'?S.prices.annual/12:S.prices.monthly),0);
+const eur=n=>'€'+Math.round(n).toLocaleString('en-US');
+
+function side(){
+ const it=[['overview','Overview'],['applications','Applications',pendingApps()],['reports','Safety reports',openReps(),'red'],['members','Members'],['gatherings','Gatherings'],['revenue','Revenue'],['activity','Activity log'],['settings','Settings']];
+ $('#side').innerHTML=`<div class="brand"><b>RALLY</b><span>Owners</span></div>${it.map(([k,l,n])=>`<button class="${S.view===k?'on':''}" data-view="${k}">${l}${n?`<span class="badge ${k==='applications'?'gold':''}">${n}</span>`:''}</button>`).join('')}
+ <div class="who">Signed in as<select id="owner" aria-label="Signed in as">${OWNERS.map(o=>`<option ${S.owner===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+}
+
+const V={
+overview:()=>{const live=S.events.filter(e=>e.status==='Live'),done=S.events.filter(e=>e.status==='Done');
+ const showRate=Math.round(100*done.reduce((n,e)=>n+e.showed,0)/done.reduce((n,e)=>n+e.taken,0));
+ const weeks=[['W45',3,2],['W46',5,3],['W47',4,4],['W48',7,5],['W49',6,6],['W50',9,6]];const mx=9;
+ return `<div class="top"><div><p class="eb">Milan · this week</p><h1 class="title">Good afternoon</h1><p class="sub">${pendingApps()} applications and ${openReps()} reports are waiting for an owner.</p></div>
+ <div class="row"><button class="btn" data-view="applications">Review applications</button><button class="btn ghost" data-view="reports">Open reports</button></div></div>
+ <p class="sample">Sample data for the prototype</p>
+ <div class="grid kpis">
+  ${[[active().length,'Active members','+3 this month','up'],[eur(mrr()),'Monthly recurring revenue','+'+eur(mrr()*.12)+' vs last month','up'],[live.length,'Gatherings this week',live.reduce((n,e)=>n+e.taken,0)+' seats taken',''],[showRate+'%','Show-up rate','Last two gatherings',''],[pendingApps(),'Applications waiting','Oldest: '+Math.max(0,...S.apps.filter(a=>a.status==='Pending').map(a=>a.days))+' days','dn'],[openReps(),'Open safety reports','Reply within 24 hours',openReps()?'dn':'']].map(([n,l,d,c])=>`<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div><div class="d ${c}">${d}</div></div>`).join('')}
+ </div>
+ <div class="grid two" style="margin-top:16px">
+  <div class="card"><h3>Gatherings and new members per week</h3>
+   <div class="bars">${weeks.map(([w,g,m])=>`<div><div class="row" style="gap:4px;align-items:flex-end;height:100%;width:100%"><i style="height:${g/mx*100}%" title="${g} gatherings"></i><i class="alt" style="height:${m/mx*100}%" title="${m} new members"></i></div><b>${w}</b></div>`).join('')}</div>
+   <p class="note" style="margin-top:10px"><span style="color:var(--gold)">■</span> Gatherings &nbsp; <span style="color:#6A4A2A">■</span> New members</p></div>
+  <div class="card"><h3>Needs attention</h3><ul class="log">
+   ${S.reports.filter(r=>r.status==='Open').map(r=>`<li><b>${esc(r.reason)}</b> · ${esc(r.subject)}<time>${r.hours>=20?'<span class="dn">Due in '+(24-r.hours)+' hours</span>':r.hours+' hours ago'}</time></li>`).join('')}
+   ${S.members.filter(m=>m.noshow>=3&&m.status!=='Removed').map(m=>`<li><b>${esc(m.name)}</b> has ${m.noshow} no-shows<time>Consider a warning</time></li>`).join('')}
+   ${S.events.filter(e=>e.status==='Live'&&e.taken/e.seats<.5).map(e=>`<li><b>${esc(e.title)}</b> is under half full<time>${esc(e.day)}</time></li>`).join('')}
+  </ul></div>
+ </div>`},
+
+applications:()=>{const fs=['Pending','Approved','Declined','Waitlisted'];const l=S.apps.filter(a=>a.status===S.appFilter);const a=l[S.appSel]||l[0];
+ return `<div class="top"><div><p class="eb">Membership</p><h1 class="title">Applications</h1><p class="sub">Same review standard for every applicant. Two owners can see every decision.</p></div><div class="chips">${fs.map(f=>`<button class="chip ${S.appFilter===f?'on':''}" data-afilter="${f}">${f} (${S.apps.filter(x=>x.status===f).length})</button>`).join('')}</div></div>
+ <div class="split"><div class="list">${l.map((x,i)=>`<button class="item ${x===a?'on':''}" data-app="${i}">${av(x.name,x.id)}<span style="flex:1"><b style="font-weight:500">${esc(x.name)}, ${x.age}</b><small>${esc(x.role)}</small></span><small>${x.days}d</small></button>`).join('')||'<div class="empty">Nothing here.</div>'}</div>
+ ${a?`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div class="row">${av(a.name,a.id)}<div><h3 style="margin:0">${esc(a.name)}, ${a.age}</h3><small class="note">Applied ${a.days} day${a.days>1?'s':''} ago</small></div></div><span class="tag ${a.status==='Approved'?'green':a.status==='Declined'?'red':'gold'}">${a.status}${a.by2?' · '+esc(a.by2):''}</span></div>
+  <div class="kv"><span>Role</span><b style="font-weight:500">${esc(a.role)}</b><span>City</span><div>${esc(a.city)}</div><span>LinkedIn</span><div>${a.li?esc(a.li):'<span class="dn">Not given</span>'}</div><span>Invited by</span><div>${esc(a.by)}</div><span>Interests</span><div>${a.interests.map(i=>`<span class="tag" style="margin:0 6px 6px 0">${esc(i)}</span>`).join('')}</div></div>
+  <p class="eb" style="margin-top:6px">In their own words</p><p style="color:var(--soft);margin:0 0 18px">“${esc(a.note)}”</p>
+  <p class="eb">Checklist</p><div class="note" style="margin-bottom:16px">${[['LinkedIn checked',!!a.li],['Over 21',a.age>=21],['Referred by a member',a.by!=='None'],['Lives or works in a Rally city',['Milan','Turin'].includes(a.city)]].map(([t,ok])=>`<div>${ok?'<span class="up">Yes</span>':'<span class="dn">No</span>'} · ${t}</div>`).join('')}</div>
+  <label class="eb" for="anote">Note for other owners</label><textarea id="anote" placeholder="Why approve or decline? Other owners see this."></textarea>
+  ${a.status==='Pending'?`<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" data-decide="Approved">Approve</button><button class="btn ghost" data-decide="Waitlisted">Waitlist</button><button class="btn red" data-decide="Declined">Decline</button></div><p class="note" style="margin-top:10px">Approved applicants get an email with a link to join. Declined applicants get a polite note with no reason given.</p>`:`<button class="btn ghost" style="margin-top:14px" data-decide="Pending">Move back to pending</button>`}
+ </div>`:'<div class="card empty">Pick an application.</div>'}</div>`},
+
+reports:()=>{const l=S.reports;const r=l[S.repSel]||l[0];
+ return `<div class="top"><div><p class="eb">Trust and safety</p><h1 class="title">Safety reports</h1><p class="sub">Promise to members: a person reviews every report within 24 hours.</p></div></div>
+ <div class="split"><div class="list">${l.map((x,i)=>`<button class="item ${x===r?'on':''}" data-rep="${i}"><span style="flex:1"><b style="font-weight:500">${esc(x.reason)}</b><small>${esc(x.subject)} · ${esc(x.where.split(' ·')[0])}</small></span>${x.status==='Open'?`<span class="tag ${x.hours>=20?'red':'gold'}">${x.hours>=20?'Due soon':x.hours+'h'}</span>`:'<span class="tag green">Done</span>'}</button>`).join('')}</div>
+ ${r?`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">${esc(r.reason)}</h3><span class="tag ${r.status==='Open'?(r.hours>=20?'red':'gold'):'green'}">${r.status==='Open'?(24-r.hours)+' hours left':'Resolved · '+esc(r.by2||'')}</span></div>
+  <div class="kv"><span>About</span><b style="font-weight:500">${esc(r.subject)}</b><span>Where</span><div>${esc(r.where)}</div><span>Reported by</span><div>${esc(r.by)}</div><span>Received</span><div>${r.hours} hours ago</div></div>
+  <p class="eb">What they said</p><p style="color:var(--soft);margin:0 0 18px">“${esc(r.text)}”</p>
+  ${r.subjectId?(()=>{const m=S.members.find(x=>x.id===r.subjectId);return `<p class="eb">Member history</p><p class="note" style="margin:0 0 18px">${esc(m.name)} · joined ${m.joined} · ${m.attended} gatherings · ${m.noshow} no-shows · ${S.reports.filter(x=>x.subjectId===m.id).length} report${S.reports.filter(x=>x.subjectId===m.id).length>1?'s':''} · status <b style="color:var(--ink);font-weight:500">${m.status}</b></p>`})():''}
+  ${r.status==='Open'?`<label class="eb" for="rnote">Decision note</label><textarea id="rnote" placeholder="What you checked and why you decided"></textarea>
+  <div class="row" style="margin-top:14px;flex-wrap:wrap">${r.subjectId?`<button class="btn ghost" data-act-r="warn">Send warning</button><button class="btn ghost" data-act-r="suspend">Suspend 30 days</button><button class="btn red" data-act-r="remove">Remove from Rally</button>`:`<button class="btn ghost" data-act-r="host">Message the host</button><button class="btn red" data-act-r="hide">Hide gathering</button>`}<button class="btn ghost" data-act-r="dismiss">No action needed</button></div>
+  <p class="note" style="margin-top:10px">The person who reported gets a short update. The reported member is never told who reported them.</p>`:`<p class="note">Outcome: <b style="color:var(--ink);font-weight:500">${esc(r.outcome)}</b></p>`}
+ </div>`:''}</div>`},
+
+members:()=>{const q=S.mq.toLowerCase(),sts=['All','Active','Warned','Suspended','Removed'];const l=S.members.filter(m=>(S.mstatus==='All'||m.status===S.mstatus)&&(!q||(m.name+' '+m.title).toLowerCase().includes(q)));
+ return `<div class="top"><div><p class="eb">Club</p><h1 class="title">Members</h1><p class="sub">${active().length} active · ${S.members.filter(m=>m.plan==='Annual'&&m.status!=='Removed').length} on annual plans</p></div><div class="chips">${sts.map(f=>`<button class="chip ${S.mstatus===f?'on':''}" data-mstatus="${f}">${f}</button>`).join('')}</div></div>
+ <input class="f" id="mq" placeholder="Search members by name or role" value="${esc(S.mq)}" style="margin-bottom:14px" autocomplete="off">
+ <div class="card scroll" style="padding:4px 8px"><table><thead><tr><th>Member</th><th>Plan</th><th>Joined</th><th>Went</th><th>No-shows</th><th>Hosted</th><th>Status</th><th></th></tr></thead><tbody>
+ ${l.map(m=>`<tr><td><div class="row">${av(m.name,m.id)}<div><b style="font-weight:500">${esc(m.name)}</b><div class="note">${esc(m.title)}</div></div></div></td><td>${m.plan}</td><td>${m.joined}</td><td>${m.attended}</td><td class="${m.noshow>=3?'dn':''}">${m.noshow}</td><td>${m.hosted}</td><td><span class="tag ${m.status==='Active'?'green':m.status==='Removed'?'red':'gold'}">${m.status}</span></td><td>${m.status==='Removed'?'':`<select class="f" style="width:auto;padding:6px" data-mact="${m.id}" aria-label="Action for ${esc(m.name)}"><option value="">Action</option><option value="warn">Send warning</option><option value="suspend">Suspend 30 days</option>${m.status!=='Active'?'<option value="restore">Restore</option>':''}<option value="remove">Remove</option></select>`}</td></tr>`).join('')}
+ </tbody></table>${l.length?'':'<div class="empty">No members match.</div>'}</div>`},
+
+gatherings:()=>`<div class="top"><div><p class="eb">Club</p><h1 class="title">Gatherings</h1><p class="sub">Organized by members. Owners only step in for safety.</p></div></div>
+ <div class="card scroll" style="padding:4px 8px"><table><thead><tr><th>Gathering</th><th>Host</th><th>When</th><th>Seats</th><th>Requests</th><th>Status</th><th></th></tr></thead><tbody>
+ ${S.events.map(e=>`<tr><td><b style="font-weight:500">${esc(e.title)}</b>${e.flag?' <span class="tag red">Reported</span>':''}<div class="note">${esc(e.type)}</div></td><td>${esc(e.host)}</td><td>${esc(e.day)}</td><td>${e.status==='Done'?`${e.showed} of ${e.taken} came`:`${e.taken} of ${e.seats}`}<div style="height:4px;background:var(--line);margin-top:4px"><div style="height:4px;width:${(e.status==='Done'?e.showed/e.taken:e.taken/e.seats)*100}%;background:var(--gold)"></div></div></td><td>${e.req||'—'}</td><td><span class="tag ${e.status==='Live'?'green':e.status==='Hidden'?'red':''}">${e.status}</span></td><td>${e.status==='Live'?`<button class="btn red" style="min-height:34px" data-hide="${e.id}">Hide</button>`:e.status==='Hidden'?`<button class="btn ghost" style="min-height:34px" data-unhide="${e.id}">Restore</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>`,
+
+revenue:()=>{const ann=active().filter(m=>m.plan==='Annual').length,mon=active().length-ann;const months=[['Jul',.3],['Aug',.45],['Sep',.6],['Oct',.72],['Nov',.88],['Dec',1]].map(([m,f])=>[m,Math.round(mrr()*f)]);const mx=Math.max(...months.map(m=>m[1]));
+ return `<div class="top"><div><p class="eb">Business</p><h1 class="title">Revenue</h1><p class="sub">Prices: ${eur(S.prices.monthly)} a month or ${eur(S.prices.annual)} a year. Change them in Settings.</p></div></div><p class="sample">Sample data for the prototype</p>
+ <div class="grid kpis">${[[eur(mrr()),'Monthly recurring revenue'],[eur(mrr()*12),'Yearly run rate'],[ann+' / '+mon,'Annual / monthly members'],['4%','Monthly churn'],[eur(mrr()/active().length),'Average per member each month']].map(([n,l])=>`<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>Monthly recurring revenue</h3><div class="bars">${months.map(([m,v])=>`<div><b>${eur(v)}</b><i style="height:${v/mx*100}%"></i>${m}</div>`).join('')}</div></div>
+ <p class="note" style="margin-top:12px">App Store fees aren’t taken off these figures. Apple usually keeps 15% for small businesses.</p>`},
+
+activity:()=>`<div class="top"><div><p class="eb">Owners</p><h1 class="title">Activity log</h1><p class="sub">Every owner decision, so you can all see who did what and why.</p></div></div>
+ <div class="card"><ul class="log">${S.log.map(l=>`<li><b>${esc(l.who)}</b> ${esc(l.t)}${l.note?`<div class="note">“${esc(l.note)}”</div>`:''}<time>${esc(l.when)}</time></li>`).join('')}</ul></div>`,
+
+settings:()=>`<div class="top"><div><p class="eb">Owners</p><h1 class="title">Settings</h1></div></div>
+ <div class="grid two">
+ <div class="card"><h3>Membership prices</h3><div class="row" style="align-items:flex-end;flex-wrap:wrap"><label style="flex:1"><span class="eb">Monthly (€)</span><input class="f" id="pm" inputmode="numeric" value="${S.prices.monthly}"></label><label style="flex:1"><span class="eb">Annual (€)</span><input class="f" id="pa" inputmode="numeric" value="${S.prices.annual}"></label><button class="btn" data-save-prices>Save</button></div><p class="note" style="margin-top:10px">New prices apply to new members. Founding members keep their rate.</p></div>
+ <div class="card"><h3>Owners</h3>${OWNERS.map((o,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${av(o,i+3)}<div style="flex:1"><b style="font-weight:500">${o}</b><div class="note">Full access</div></div></div>`).join('')}<button class="btn ghost" style="margin-top:14px" data-soon>Invite an owner</button></div>
+ <div class="card"><h3>Review rules</h3><p class="note">Shown on every application so all owners judge the same way.</p><ul style="color:var(--soft);padding-left:18px;margin:10px 0 0;font-size:14px">${['Real, checkable profession (LinkedIn or a member referral)','21 or older','Lives or works in a Rally city','Wants to meet people, not sell to them','Same standard for every applicant, whoever they are'].map(t=>`<li style="margin-bottom:6px">${t}</li>`).join('')}</ul></div>
+ <div class="card"><h3>Cities</h3>${[['Milan','Live',S.members.length],['Turin','Waitlist',14],['Rome','Planned',0]].map(([c,s,n])=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${c}</span><span class="note">${n?n+' people':''}</span><span class="tag ${s==='Live'?'green':'gold'}">${s}</span></div>`).join('')}</div>
+ </div>`
+};
+
+function render(){side();$('#main').innerHTML=V[S.view]();window.scrollTo&&S._top&&window.scrollTo(0,0);S._top=false}
+
+function setMember(id,st,why){const m=S.members.find(x=>x.id===id);m.status=st;return m}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.view){S.view=d.view;S._top=true;render();return}
+ if(d.afilter){S.appFilter=d.afilter;S.appSel=0;render();return}
+ if(d.app){S.appSel=+d.app;render();return}
+ if(d.rep){S.repSel=+d.rep;render();return}
+ if(d.mstatus){S.mstatus=d.mstatus;render();return}
+ if(d.decide){const l=S.apps.filter(a=>a.status===S.appFilter),a=l[S.appSel]||l[0],note=$('#anote')?.value.trim();a.status=d.decide;a.by2=S.owner;
+  const verb={Approved:'approved',Declined:'declined',Waitlisted:'waitlisted',Pending:'moved back to pending'}[d.decide];
+  log(`${verb} ${a.name}’s application`);if(note)S.log[0].note=note;
+  if(d.decide==='Approved'){S.members.push({id:100+a.id,name:a.name,title:a.role,plan:'Monthly',joined:'Dec 2026',attended:0,noshow:0,hosted:0,status:'Active'})}
+  S.appSel=0;render();toast(`${a.name} ${verb}`);return}
+ if(d.actR){const r=S.reports[S.repSel]||S.reports[0],note=$('#rnote')?.value.trim();
+  const out={warn:'Warning sent',suspend:'Suspended for 30 days',remove:'Removed from Rally',dismiss:'No action needed',host:'Host contacted',hide:'Gathering hidden'}[d.actR];
+  if(r.subjectId){if(d.actR==='suspend')setMember(r.subjectId,'Suspended');if(d.actR==='remove')setMember(r.subjectId,'Removed');if(d.actR==='warn')setMember(r.subjectId,'Warned')}
+  if(d.actR==='hide'){const e=S.events.find(x=>x.title===r.subject);if(e)e.status='Hidden'}
+  r.status='Resolved';r.outcome=out;r.by2=S.owner;log(`resolved a ${r.reason.toLowerCase()} report about ${r.subject}: ${out.charAt(0).toLowerCase()+out.slice(1)}`);if(note)S.log[0].note=note;render();toast('Report resolved · '+out);return}
+ if(d.hide){const e=S.events.find(x=>x.id===+d.hide);e.status='Hidden';log(`hid the gathering “${e.title}”`);render();toast('Gathering hidden from members');return}
+ if(d.unhide){const e=S.events.find(x=>x.id===+d.unhide);e.status='Live';log(`restored the gathering “${e.title}”`);render();toast('Gathering restored');return}
+ if(d.savePrices!==undefined){const m=parseInt($('#pm').value),a=parseInt($('#pa').value);if(!(m>0&&a>0)){toast('Enter both prices');return}S.prices={monthly:m,annual:a};log(`changed prices to €${m} a month and €${a} a year`);render();toast('Prices saved');return}
+ if(d.soon!==undefined){toast('Not in this prototype yet');return}
+});
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.id==='owner'){S.owner=t.value;render();toast('Signed in as '+t.value);return}
+ if(t.dataset.mact){const id=+t.dataset.mact,v=t.value;if(!v)return;const st={warn:'Warned',suspend:'Suspended',restore:'Active',remove:'Removed'}[v];const m=setMember(id,st);
+  log({warn:`sent ${m.name} a warning`,suspend:`suspended ${m.name} for 30 days`,restore:`restored ${m.name}’s membership`,remove:`removed ${m.name} from Rally`}[v]);render();toast(m.name+': '+st.toLowerCase())}
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='mq'){S.mq=ev.target.value;const pos=ev.target.selectionStart;render();const i=$('#mq');i.focus();i.setSelectionRange(pos,pos)}});
+render();
+}
+</script>
+</body>
+</html>
