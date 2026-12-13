@@ -6,15 +6,25 @@ echo  Starting the Rally owners dashboard. The first time, installing takes a fe
 echo.
 if not exist ".env.local" (
   echo  The .env.local file with your Supabase keys is missing from this folder.
-  echo  See docs\PHASE-2-TRY-IT.md, then double-click this file again.
+  echo  Copy it into this folder, next to this file, then double-click this file again.
   echo.
   pause
   exit /b
 )
 if not exist "node_modules" call npm install
-call npm run build
+if exist ".next" rmdir /s /q ".next"
 echo.
-echo  Open http://localhost:3000 in your web browser.
+echo  Building the dashboard...
+call npm run build
+if errorlevel 1 (
+  echo.
+  echo  BUILD FAILED. Copy the red text above and send it to Claude.
+  echo.
+  pause
+  exit /b
+)
+echo.
+echo  Ready. Open http://localhost:3000 in your web browser.
 echo  Keep this window open while you use the dashboard. Close it to stop.
 echo.
 start "" http://localhost:3000
