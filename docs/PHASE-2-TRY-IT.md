@@ -37,7 +37,20 @@ The dashboard uses the **same two values** as your app's `.env` file.
    - If Windows says "Windows protected your PC": **More info** → **Run anyway**.
    - The first time, it installs and builds for a few minutes. Leave the black window open.
 3. Your browser opens **http://localhost:3000**. If it doesn't, type that address into your browser.
-4. Enter **your email** → **Email me a sign-in link** → open the email **on this computer** → click the link.
+4. Sign in with **your email and password** (set it once, see "Your owner password" below).
+   Or use **Email me a sign-in link**, but Supabase's free email only sends a few emails per hour.
+
+## Your owner password (once)
+
+In Supabase → **SQL Editor** → **New query**, paste this. Put your own email, and a strong password you'll remember,
+between the quotes. Then **Run**:
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('YOUR-NEW-PASSWORD', extensions.gen_salt('bf'))
+where lower(email) = lower('YOUR-EMAIL-HERE');
+```
+It should say "Success. 1 rows affected." Then delete that query from the SQL Editor's list, so your password isn't left there.
+Never paste your password into a chat. To change it later, run the same thing again with a new password.
 
 ## What to test
 
