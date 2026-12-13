@@ -71,13 +71,14 @@ select expect_error($$insert into profiles (id, first_name, last_name, date_of_b
 select expect_error($$insert into profiles (id, first_name, last_name, date_of_birth) values ('00000000-0000-0000-0000-00000000000c', 'B','B','1980-01-01')$$, 'row-level security');
 rollback;
 
--- 8. The owner sees and decides applications, and reads the decision note
+-- 8. The owner sees applications, but changes them only through the logged dashboard functions (Phase 2)
 begin;
 select test_as('00000000-0000-0000-0000-0000000000ff');
 select expect((select count(*) from applications) = 1, 'owner sees all applications');
-update applications set status = 'approved', decision_note = 'LinkedIn checked', decided_by = auth.uid(), decided_at = now();
+update applications set status = 'approved';
 update profiles set status = 'member' where id = '00000000-0000-0000-0000-00000000000a';
-select expect((select status from profiles where id = '00000000-0000-0000-0000-00000000000a') = 'member', 'owner can approve');
+select expect((select status from applications limit 1) = 'pending', 'owner cannot change an application without the log');
+select expect((select status from profiles where id = '00000000-0000-0000-0000-00000000000a') = 'applicant', 'owner cannot change a member without the log');
 rollback;
 
 -- 9. Signed-out visitors read nothing

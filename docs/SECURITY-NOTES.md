@@ -10,9 +10,11 @@ Found while reading `supabase/schema.sql`. Each will be fixed in the phase that 
   "confirmed". Seat changes must go through server functions, and members may only cancel.
 - **Phase 4 (gatherings):** "hosts edit own" lets a host change any column (for example the host, or the status to hidden).
   Restrict this with a function or a trigger.
-- **Phase 2 (owner actions):** write each owner action to `owner_log` from the same server function that performs it,
-  so the log can't be skipped.
 - **Phase 7 (feedback):** only people who had a seat at that gathering should be able to leave feedback.
 
 Already fixed in Phase 1 (`migrations/0001`): applicants could read the owners' private decision note;
 new profiles could be created with a plan or free membership already set; the first owner could not be set by hand.
+
+Fixed in Phase 2 (`migrations/0002`): every owner action now runs in a database function that checks the caller is an owner
+and writes `owner_log` in the same step; owners can no longer write the log directly.
+Owners can no longer change applications, profiles, gatherings, reports or settings directly: only through those logged functions.

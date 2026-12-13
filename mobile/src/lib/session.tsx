@@ -42,6 +42,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setSt((p) => ({ ...p, ready: true, session: null, profileStatus: null, firstName: null, applicationStatus: null }));
       return;
     }
+    // Lift any 30-day suspension that has ended before reading the status.
+    await supabase.rpc('expire_suspensions');
     const [{ data: profile }, { data: app }] = await Promise.all([
       supabase.from('profiles').select('status, first_name').eq('id', session.user.id).maybeSingle(),
       supabase.rpc('my_application'),
